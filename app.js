@@ -22,7 +22,7 @@ app.use(session({
 }))
 
 app.use(helmet())
-
+//this is just a comment
 app.use(cors({
     origin: `${process.env.FRONTEND_PORT}`,
     credentials: true
