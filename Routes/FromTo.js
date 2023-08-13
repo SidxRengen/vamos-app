@@ -1,14 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const FromToRoute = express.Router();
-<<<<<<< HEAD
-const {sign, verify} = require('jsonwebtoken')
-
-FromToRoute.post('/from-to',async(req,res)=>{
-
-})
-=======
-const {verify} = require('jsonwebtoken')
+const { verify} = require('jsonwebtoken')
 const User = require('../schema/UserSchema')
 
 FromToRoute.post('/',async(req,res)=>{
@@ -16,11 +9,19 @@ FromToRoute.post('/',async(req,res)=>{
     const token = req.cookies.jsonwebtoken;
     try{
         // const user = await User.findOne({});
-        verify(token, process.env.SECRET,(err,decoded)=>{
+        verify(token, process.env.SECRET,async(err,decoded)=>{
             if(err){
                 console.log(err);
             }else{
-                console.log(decoded);
+                const user = await User.findById(decoded.userId);
+                const history = {
+                    from,
+                    to
+                }
+                user.history.push(history);
+                user.save();
+                res.send(user);
+                // console.log(decoded.userId);
             }
         });
     }catch(err){
@@ -31,4 +32,3 @@ FromToRoute.post('/',async(req,res)=>{
 })
 
 module.exports = FromToRoute;
->>>>>>> 8b01ea5 (done with integrating backend)

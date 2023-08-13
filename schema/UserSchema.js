@@ -15,6 +15,10 @@ const UserSchema = new Schema({
         type:String,
         required: true
     },
+    phone:{
+        type:Number,
+        require:true
+    },
     enrollment:{
         type:Number,
         required: true
@@ -38,4 +42,4 @@ const UserSchema = new Schema({
 })
 
 const User = mongoose.model("User", UserSchema);
-module.exports = { User };
+module.exports =  User ;

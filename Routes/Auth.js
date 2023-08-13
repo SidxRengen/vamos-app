@@ -69,11 +69,12 @@ AuthRoute.get("/logout", (req, res) => {
 }); //ok
 
 AuthRoute.post("/signup", async (req, res) => {
-  const { username, email, password, enrollment, verifyCode } = req.body;
-  const verificationCode = req.session.verificationCode;
+  // const { username, email, password, enrollment, verifyCode } = req.body;
+  const { username, email, password, enrollment,phone } = req.body;
+  // const verificationCode = req.session.verificationCode;
   if (req.cookies.jsonwebtoken) res.clearCookie("jsonwebtoken");
 
-  if (parseInt(verificationCode) === parseInt(verifyCode)) {
+  // if (parseInt(verificationCode) === parseInt(verifyCode)) {
     try {
       bcrypt.hash(
         password,
@@ -102,7 +103,7 @@ AuthRoute.post("/signup", async (req, res) => {
     } catch (error) {
       console.log("error");
     }
-  }
+  // }
 }); //ok
 
 AuthRoute.post("/login", async (req, res) => {

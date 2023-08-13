@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser')
 const session = require('express-session')
 const mongoose = require('mongoose');
+const FromToRoute = require('./Routes/FromTo')
 
 mongoose.set("strictQuery",false);
 mongoose.connect(process.env.MONGO_URL, {useUnifiedTopology:true, useNewUrlParser:true}).then(()=>{
@@ -22,14 +23,14 @@ app.use(session({
 }))
 
 app.use(helmet())
-//this is just a comment
+app.use(express.json());
 app.use(cors({
     origin: `${process.env.FRONTEND_PORT}`,
     credentials: true
 }))
 
 app.use('/auth',AuthRoute);
-app.use('/from-to');
+app.use('/from-to',FromToRoute);
 
 app.get('/',(req,res)=>{
     res.send('Home').status(200);
