@@ -5,6 +5,12 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser')
 const session = require('express-session')
+const mongoose = require('mongoose');
+
+mongoose.set("strictQuery",false);
+mongoose.connect(process.env.MONGO_URL, {useUnifiedTopology:true, useNewUrlParser:true}).then(()=>{
+    console.log("connected!");
+})
 
 const AuthRoute = require('./Routes/Auth');
 
@@ -23,6 +29,7 @@ app.use(cors({
 }))
 
 app.use('/auth',AuthRoute);
+app.use('/from-to');
 
 app.get('/',(req,res)=>{
     res.send('Home').status(200);

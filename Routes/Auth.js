@@ -4,6 +4,7 @@ const AuthRoute = express.Router();
 const {sign} = require('jsonwebtoken')
 const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
+const User = require('../schema/UserSchema')
 
 const EverificationCode = [];
 
