@@ -36,6 +36,10 @@ const UserSchema = new Schema({
             to:{
                 type: String,
                 required: true
+            },
+            peeps:{
+                type:Number,
+                default:1
             }
         }
     ]
