@@ -24,10 +24,11 @@ app.use(session({
 
 app.use(helmet())
 app.use(express.json());
-app.use(cors({
-    origin: `${process.env.FRONTEND_PORT}`,
-    credentials: true
-}))
+// app.use(cors({
+//     origin: `${process.env.FRONTEND_PORT}`,
+//     credentials: true
+// }))
+app.use(cors());
 
 app.use('/auth',AuthRoute);
 app.use('/from-to',FromToRoute);

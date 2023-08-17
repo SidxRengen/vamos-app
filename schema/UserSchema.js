@@ -31,11 +31,15 @@ const UserSchema = new Schema({
             },
             from:{
                 type: String,
-                required: true
+                // required: true
             },
             to:{
                 type: String,
-                required: true
+                // required: true
+            },
+            peeps:{
+                type:Number,
+                default:1
             }
         }
     ]
