@@ -4,7 +4,7 @@ const AuthRoute = express.Router();
 const {sign} = require('jsonwebtoken')
 const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
-const User = require('../schema/UserSchema')
+const User = require('../schema/UserSchema');
 
 const EverificationCode = [];
 
@@ -70,7 +70,9 @@ const sendResetPassword = (email, userID) => {
 
 AuthRoute.post("/signup", async (req, res) => {
   // const { username, email, password, enrollment, verifyCode } = req.body;
-  const { username, email, password, enrollment,phone } = req.body;
+  const { username, email, password} = req.body;
+  const enrollment = parseInt(req.body.enrollment);
+  const phone = parseInt(req.body.phone)
   // const verificationCode = req.session.verificationCode;
   // if (req.cookies.jsonwebtoken) res.clearCookie("jsonwebtoken");
 
