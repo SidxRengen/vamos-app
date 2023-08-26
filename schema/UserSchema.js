@@ -22,25 +22,7 @@ const UserSchema = new Schema({
     enrollment:{
         type:Number,
         required: true
-    },
-    history:[
-        {
-            date:{
-                type: Date,
-                default: Date.now
-            },
-            from:{
-                type: String,
-            },
-            to:{
-                type: String,
-            },
-            peeps:{
-                type:Number,
-                default:1
-            }
-        }
-    ]
+    }
 })
 
 const User = mongoose.model("User", UserSchema);

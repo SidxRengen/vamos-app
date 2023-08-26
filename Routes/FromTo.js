@@ -1,8 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const FromToRoute = express.Router();
-// const { verify} = require('jsonwebtoken')
-const User = require('../schema/UserSchema')
+const History = require('../schema/History')
 
 FromToRoute.post('/',async(req,res)=>{
     const {from, to, userId, peeps} = req.body;
@@ -14,20 +13,21 @@ FromToRoute.post('/',async(req,res)=>{
         //         console.log(err);
         //     }else{
                 // const user = await User.findById(decoded.userId);
-                const user = await User.findById(userId);
+                const userHistory = await History.findOne({_id:userId});
+                console.log(userHistory);
                 const history = {
                     from,
                     to,
                     peeps
                 }
-                user.history.push(history);
-                user.save();
-                res.send(user);
+                userHistory.history.push(history);
+                userHistory.save();
+                res.send(userHistory);
                 // console.log(decoded.userId);
         //     }
         // });
     }catch(err){
-        console.log("error");
+        console.log(err);
         res.sendStatus(400)
     }
     

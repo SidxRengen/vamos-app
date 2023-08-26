@@ -5,60 +5,61 @@ const {sign} = require('jsonwebtoken')
 const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
 const User = require('../schema/UserSchema');
+const History = require('../schema/History');
 
-const EverificationCode = [];
+// const EverificationCode = [];
 
-const generateVerificationCode = () => {
-  //generating a 4 digit code
-  const code = Math.floor(1000 + Math.random() * 9000);
-  return code.toString();
-};
+// const generateVerificationCode = () => {
+//   //generating a 4 digit code
+//   const code = Math.floor(1000 + Math.random() * 9000);
+//   return code.toString();
+// };
 
-const sendVerificationEmail = (email, verificationCode) => {
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: `${process.env.COMPANY_MAIL}`,
-      pass: `${process.env.COMPANY_PASS}`,
-    },
-  });
+// const sendVerificationEmail = (email, verificationCode) => {
+//   const transporter = nodemailer.createTransport({
+//     service: "gmail",
+//     auth: {
+//       user: `${process.env.COMPANY_MAIL}`,
+//       pass: `${process.env.COMPANY_PASS}`,
+//     },
+//   });
 
-  const mailOpt = {
-    from: `${process.env.COMPANY_MAIL}`,
-    to: email,
-    subject: "Verification email from Vamos",
-    text: `Your verification code is ${verificationCode}`,
-  };
+//   const mailOpt = {
+//     from: `${process.env.COMPANY_MAIL}`,
+//     to: email,
+//     subject: "Verification email from Vamos",
+//     text: `Your verification code is ${verificationCode}`,
+//   };
 
-  transporter.sendMail(mailOpt, (err, info) => {
-    if (err) console.log("mail err: ", err);
-    else {
-      console.log("sent!");
-    }
-  });
-};
-//only in building not in hosting yet
-const sendResetPassword = (email, userID) => {
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: `${process.env.COMPANY_MAIL}`,
-      pass: `${process.env.COMPANY_PASS}`,
-    },
-  });
+//   transporter.sendMail(mailOpt, (err, info) => {
+//     if (err) console.log("mail err: ", err);
+//     else {
+//       console.log("sent!");
+//     }
+//   });
+// };
+// //only in building not in hosting yet
+// const sendResetPassword = (email, userID) => {
+//   const transporter = nodemailer.createTransport({
+//     service: "gmail",
+//     auth: {
+//       user: `${process.env.COMPANY_MAIL}`,
+//       pass: `${process.env.COMPANY_PASS}`,
+//     },
+//   });
 
-  const mailOpt = {
-    from: `${process.env.COMPANY_MAIL}`,
-    to: email,
-    subject: "Reset Password - Vamos",
-    text: `Your reset password reset link is http://localhost:${process.env.PORT}/reset-password/${userID}`,
-  };
+//   const mailOpt = {
+//     from: `${process.env.COMPANY_MAIL}`,
+//     to: email,
+//     subject: "Reset Password - Vamos",
+//     text: `Your reset password reset link is http://localhost:${process.env.PORT}/reset-password/${userID}`,
+//   };
 
-  transporter.sendMail(mailOpt, (err, info) => {
-    if (err) console.log("mail err: ", err);
-    else console.log("Sent mail");
-  });
-};
+//   transporter.sendMail(mailOpt, (err, info) => {
+//     if (err) console.log("mail err: ", err);
+//     else console.log("Sent mail");
+//   });
+// };
 
 // AuthRoute.get("/logout", (req, res) => {
 //   // req.logOut();
@@ -92,6 +93,11 @@ AuthRoute.post("/signup", async (req, res) => {
               enrollment,
               phone
             });
+
+            await History.create({
+              history:[],
+              _id:result._id
+            })
             // const jsonwebtoken = sign(
             //   { userId: result._id },
             //   `${process.env.SECRET}`,
