@@ -10,7 +10,7 @@ const FromToRoute = require('./Routes/FromTo')
 
 mongoose.set("strictQuery",false);
 mongoose.connect(process.env.MONGO_URL, {useUnifiedTopology:true, useNewUrlParser:true}).then(()=>{
-    console.log("connected!");
+    // console.log("connected!");
 })
 
 const AuthRoute = require('./Routes/Auth');
@@ -34,9 +34,11 @@ app.use('/auth',AuthRoute);
 app.use('/from-to',FromToRoute);
 
 app.get('/',(req,res)=>{
-    res.send('Home').status(200);
+    res.send({home:"True"}).status(200);
 })
 
 app.listen(process.env.BACKEND_PORT,()=>{
     console.log(`listening!`);
 })
+
+module.exports = app;
