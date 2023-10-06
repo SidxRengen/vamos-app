@@ -9,35 +9,35 @@ const History = require('../schema/History');
 
 // const EverificationCode = [];
 
-// const generateVerificationCode = () => {
-//   //generating a 4 digit code
-//   const code = Math.floor(1000 + Math.random() * 9000);
-//   return code.toString();
-// };
+const generateVerificationCode = () => {
+  //generating a 4 digit code
+  const code = Math.floor(1000 + Math.random() * 9000);
+  return code.toString();
+};
 
-// const sendVerificationEmail = (email, verificationCode) => {
-//   const transporter = nodemailer.createTransport({
-//     service: "gmail",
-//     auth: {
-//       user: `${process.env.COMPANY_MAIL}`,
-//       pass: `${process.env.COMPANY_PASS}`,
-//     },
-//   });
+const sendVerificationEmail = (email, verificationCode) => {
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: `${process.env.COMPANY_MAIL}`,
+      pass: `${process.env.COMPANY_PASS}`,
+    },
+  });
 
-//   const mailOpt = {
-//     from: `${process.env.COMPANY_MAIL}`,
-//     to: email,
-//     subject: "Verification email from Vamos",
-//     text: `Your verification code is ${verificationCode}`,
-//   };
+  const mailOpt = {
+    from: `${process.env.COMPANY_MAIL}`,
+    to: email,
+    subject: "Verification email from Vamos",
+    text: `Your verification code is ${verificationCode}`,
+  };
 
-//   transporter.sendMail(mailOpt, (err, info) => {
-//     if (err) console.log("mail err: ", err);
-//     else {
-//       console.log("sent!");
-//     }
-//   });
-// };
+  transporter.sendMail(mailOpt, (err, info) => {
+    if (err) console.log("mail err: ", err);
+    else {
+      console.log("sent!");
+    }
+  });
+};
 // //only in building not in hosting yet
 // const sendResetPassword = (email, userID) => {
 //   const transporter = nodemailer.createTransport({
@@ -71,13 +71,14 @@ const History = require('../schema/History');
 
 AuthRoute.post("/signup", async (req, res) => {
   // const { username, email, password, enrollment, verifyCode } = req.body;
-  const { username, email, password} = req.body;
+  const { username, email, password, degree, branch, cpassword, verifyCode} = req.body;
   const enrollment = parseInt(req.body.enrollment);
-  const phone = parseInt(req.body.phone)
-  // const verificationCode = req.session.verificationCode;
+  const phone = parseInt(req.body.phone);
+  const year = parseInt(req.body.year);
+  const verificationCode = req.session.verificationCode;
   // if (req.cookies.jsonwebtoken) res.clearCookie("jsonwebtoken");
-
-  // if (parseInt(verificationCode) === parseInt(verifyCode)) {
+  const isUserExist = await User.find({email});
+  if (parseInt(verificationCode) === parseInt(verifyCode) && password===cpassword && !isUserExist) {
     try {
       bcrypt.hash(
         password,
@@ -91,7 +92,10 @@ AuthRoute.post("/signup", async (req, res) => {
               email,
               password: hash,
               enrollment,
-              phone
+              phone,
+              year,
+              branch,
+              degree
             });
 
             await History.create({
@@ -111,7 +115,9 @@ AuthRoute.post("/signup", async (req, res) => {
     } catch (error) {
       console.log("error");
     }
-  // }
+  }else{
+    res.sendStatus(400); // either pass!=cpass or user already exist
+  }
 }); //ok
 
 AuthRoute.post("/login", async (req, res) => {
@@ -142,21 +148,21 @@ AuthRoute.post("/login", async (req, res) => {
   }
 }); //ok
 
-// AuthRoute.post("/verify-email", async (req, res) => {
-//   const { email } = req.body;
-//   const isUserExist = await User.findOne({ email });
-//   if (!isUserExist) {
-//     const verificationCode = generateVerificationCode();
-//     sendVerificationEmail(email, verificationCode);
-//     // console.log('email sent');
-//     req.session.verificationCode = verificationCode;
-//     // req.session.email = email;
+AuthRoute.post("/verify-email", async (req, res) => {
+  const { email } = req.body;
+  const isUserExist = await User.findOne({ email });
+  if (!isUserExist) {
+    const verificationCode = generateVerificationCode();
+    sendVerificationEmail(email, verificationCode);
+    // console.log('email sent');
+    req.session.verificationCode = verificationCode;
+    req.session.email = email;
 
-//     res.sendStatus(200);
-//   } else {
-//     res.sendStatus(409);
-//   }
-// }); //ok
+    res.sendStatus(200);
+  } else {
+    res.sendStatus(409);
+  }
+}); //ok
 
 // AuthRoute.post("/edit/:userID", async (req, res) => {
 //   const userID = req.params.userID;

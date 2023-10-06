@@ -22,6 +22,18 @@ const UserSchema = new Schema({
     enrollment:{
         type:Number,
         required: true
+    },
+    year:{
+        type:Number,
+        required:true
+    },
+    branch:{
+        type:String,
+        required:true
+    },
+    degree:{
+        type:String,
+        required:true
     }
 })
 
