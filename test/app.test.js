@@ -1,7 +1,7 @@
 require('dotenv').config();
 const supertest = require('supertest');
 
-const app = require('./app');
+const app = require('../app');
 const mongoose = require("mongoose");
 const requestwithSupertest = supertest(app);
 

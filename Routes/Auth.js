@@ -234,4 +234,4 @@ AuthRoute.post("/verify-email", async (req, res) => {
 //   }
 // }); 
 
-module.exports = AuthRoute;
+module.exports = {AuthRoute,generateVerificationCode};
