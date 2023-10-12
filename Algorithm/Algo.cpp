@@ -288,8 +288,8 @@ int main(){
     g[30].push_back({29,1});
     g[30].push_back({31,1});
     g[31].push_back({32,1});
-    g[32].push_back({31,1});
     g[31].push_back({33,1});
+    g[32].push_back({31,1});
     g[33].push_back({31,1});
     g[33].push_back({34,1});
     g[34].push_back({33,1});
@@ -302,8 +302,8 @@ int main(){
     g[37].push_back({38,1});
     g[38].push_back({37,1});
     g[38].push_back({22,1});
-    g[22].push_back({38,1});
     g[36].push_back({22,1});
+    g[22].push_back({38,1});
     g[22].push_back({36,1});
 
     int src;int dest;
