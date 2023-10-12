@@ -246,4 +246,4 @@ AuthRoute.put("/resetP/:userId", async (req, res) => {
   }
 });
 
-module.exports = { AuthRoute, generateVerificationCode };
+module.exports =  AuthRoute;
