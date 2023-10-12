@@ -4,7 +4,7 @@ const app = express();
 const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser')
-const session = require('express-session')
+// const session = require('express-session')
 const mongoose = require('mongoose');
 const FromToRoute = require('./Routes/FromTo')
 
@@ -15,12 +15,12 @@ mongoose.connect(process.env.MONGO_URL, {useUnifiedTopology:true, useNewUrlParse
 
 const AuthRoute = require('./Routes/Auth');
 
-app.use(cookieParser());
-app.use(session({
-    secret: `${process.env.SECRET}`,
-    saveUninitialized:true,
-    resave:false
-}))
+// app.use(cookieParser());
+// app.use(session({
+//     secret: `${process.env.SECRET}`,
+//     saveUninitialized:true,
+//     resave:false
+// }))
 
 app.use(helmet())
 app.use(express.json());
