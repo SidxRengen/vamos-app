@@ -8,6 +8,7 @@ const User = require("../schema/UserSchema");
 const History = require("../schema/History");
 
 const EverificationCode = [];
+const verification_code = [];
 
 const generateVerificationCode = () => {
   //generating a 4 digit code
@@ -77,7 +78,7 @@ AuthRoute.post("/signup", async (req, res) => {
   const enrollment = parseInt(req.body.enrollment);
   const phone = parseInt(req.body.phone);
   const year = parseInt(req.body.year);
-  const verificationCode = req.session.verificationCode; // replace with redis
+  const verificationCode = verification_code[0]; // replace with redis
   // if (req.cookies.jsonwebtoken) res.clearCookie("jsonwebtoken");
   const isUserExist = await User.find({ email });
   if (
@@ -161,8 +162,8 @@ AuthRoute.post("/verify-email", async (req, res) => {
     const verificationCode = generateVerificationCode();
     sendVerificationEmail(email, verificationCode);
     // console.log('email sent');
-    req.session.verificationCode = verificationCode;
-    req.session.email = email;
+    verification_code[0] = verificationCode;
+    // req.session.email = email;
 
     res.sendStatus(200);
   } else {
