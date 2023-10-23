@@ -128,7 +128,7 @@ AuthRoute.post("/verify-email", async (req, res) => {
     sendVerificationEmail(email, verificationCode);
     res.send(verificationCode).status(200);
   } else {
-    res.sendStatus(409);
+    res.send("User already exist.").status(409);
   }
 }); //ok
 
