@@ -75,10 +75,8 @@ const sendResetPassword = (email, userID) => {
 // }); //ok
 
 AuthRoute.post("/signup", async (req, res) => {
-  const { username, email, degree, branch } = req.body;
-  const enrollment = parseInt(req.body.enrollment);
-  const phone = parseInt(req.body.phone);
-  const year = parseInt(req.body.year);
+  const { username, email, degree, branch, enrollment, phone, year } = req.body;
+  
   const isUserExist = await User.find({ email });
   if (!isUserExist) {
     try {
@@ -132,41 +130,34 @@ AuthRoute.post("/verify-email", async (req, res) => {
   }
 }); //ok
 
-// AuthRoute.post("/edit/:userID", async (req, res) => {
-//   const userID = req.params.userID;
-//   const { verifyCode, username, email, degree, branch } = req.body;
-//   const enrollment = parseInt(req.body.enrollment);
-//   const phone = parseInt(req.body.phone);
-//   const year = parseInt(req.body.year);
-//   if (parseInt(verifyCode) === parseInt(EverificationCode[0])) {
-//     // include redis here
-//     try {
-//       const updatedUser = await User.findByIdAndUpdate(
-//         userID,
-//         {
-//           username,
-//           email,
-//           phone,
-//           enrollment,
-//           degree,
-//           branch,
-//           year,
-//         },
-//         { new: true }
-//       );
+AuthRoute.post("/edit/:userID", async (req, res) => {
+  const userID = req.params.userID;
+  const { username, email, degree, branch, enrollment, phone, year } = req.body;
+    try {
+      const updatedUser = await User.findByIdAndUpdate(
+        userID,
+        {
+          username,
+          email,
+          phone,
+          enrollment,
+          degree,
+          branch,
+          year,
+        },
+        { new: true }
+      );
 
-//       if (!updatedUser) {
-//         return res.status(404).json({ error: "User not found" });
-//       }
-//       res.send(updatedUser);
-//     } catch (error) {
-//       console.error(error);
-//       res.status(500).json({ error: "Server error" });
-//     }
-//   } else {
-//     res.status(409).send("Invalid code");
-//   }
-// }); //ok for now
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.send(updatedUser);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Server error" });
+    }
+  
+}); //ok for now
 
 // for sending password reset link on mail
 AuthRoute.post("/send-reset-password", async (req, res) => {
@@ -180,32 +171,5 @@ AuthRoute.post("/send-reset-password", async (req, res) => {
   }
 });
 
-//reset's password in DB
-AuthRoute.put("/resetP/:userId", async (req, res) => {
-  const { userId } = req.params;
-  const { password } = req.body;
-  try {
-    bcrypt.hash(
-      password,
-      parseInt(process.env.SALT_ROUNDS),
-      async (err, hash) => {
-        // Store hash in your password DB.
-        if (err) console.log("hash err: ", err);
-        else {
-          await User.findByIdAndUpdate(
-            userId,
-            { password: hash },
-            { new: true }
-          );
-        }
-      }
-    );
-
-    res.sendStatus(200);
-  } catch (err) {
-    res.sendStatus(401);
-    console.log(err);
-  }
-});
 
 module.exports = AuthRoute;

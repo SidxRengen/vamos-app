@@ -12,15 +12,15 @@ const UserSchema = new Schema({
         required: true
     },
     phone:{
-        type:Number,
+        type:String,
         require:true
     },
     enrollment:{
-        type:Number,
+        type:String,
         required: true
     },
     year:{
-        type:Number,
+        type:String,
         required:true
     },
     branch:{

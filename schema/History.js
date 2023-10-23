@@ -17,7 +17,7 @@ const HistorySchema = new Schema({
                 type: String,
             },
             peeps:{
-                type:Number,
+                type:String,
                 default:1
             }
         }
