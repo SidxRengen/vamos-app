@@ -1,6 +1,7 @@
-FROM node:18-alpine
-WORKDIR /
-COPY . .
-RUN npm install 
-CMD ["node", "src/app.js"]
+FROM node:16.18.0
+WORKDIR /app
+COPY package.json ./
+RUN npm install
+COPY . ./
 EXPOSE 5000
+CMD [ "node","app.js" ]
