@@ -159,17 +159,4 @@ AuthRoute.post("/edit/:userID", async (req, res) => {
   
 }); //ok for now
 
-// for sending password reset link on mail
-AuthRoute.post("/send-reset-password", async (req, res) => {
-  const { email } = req.body;
-  const isUserExist = await User.findOne({ email });
-  if (isUserExist) {
-    sendResetPassword(email, isUserExist._id);
-    res.sendStatus(200);
-  } else {
-    res.sendStatus(409);
-  }
-});
-
-
 module.exports = AuthRoute;
