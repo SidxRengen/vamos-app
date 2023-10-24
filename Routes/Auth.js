@@ -83,9 +83,6 @@ AuthRoute.post("/signup", async (req, res) => {
     } else {
       res.sendStatus(400); // either pass!=cpass or user already exist
     }
-    req.session.destroy(() => {
-      res.clearCookie(`otp_${email}`);
-    });
   } else {
     res.send("wrong otp").status(404);
   }
@@ -105,9 +102,6 @@ AuthRoute.post("/login", async (req, res) => {
     } catch (error) {
       console.log("error: ", error);
     }
-    req.session.destroy(() => {
-      res.clearCookie(`otp_${email}`);
-    });
   } else {
     res.send("wrong otp").status(401);
   }
@@ -118,11 +112,16 @@ AuthRoute.post("/verify-email", (req, res) => {
 
   const verificationCode = generateVerificationCode();
   sendVerificationEmail(email, verificationCode);
+  if(req.cookies[`otp_${email}`]){
+    req.session.destroy(()=>{
+      res.clearCookie(`otp_${email}`);
+    })
+  }
   try {
     res.cookie(`otp_${email}`, verificationCode);
     res.sendStatus(200);
   } catch (err) {
-    res.send({ error: err });
+    res.send({ "error": err });
   }
 }); //ok
 
