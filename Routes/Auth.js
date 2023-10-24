@@ -38,41 +38,6 @@ const sendVerificationEmail = (email, verificationCode) => {
     }
   });
 };
-//only in building not in hosting yet
-const sendResetPassword = (email, userID) => {
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: `${process.env.COMPANY_MAIL}`,
-      pass: `${process.env.COMPANY_PASS}`,
-    },
-  });
-
-  const mailOpt = {
-    from: `${process.env.COMPANY_MAIL}`,
-    to: email,
-    subject: "Reset Password - Vamos",
-    text: `Your reset password reset link is ${
-      process.env.HOSTED_LINK
-        ? process.env.HOSTED_LINK + `/reset-password/` + userID
-        : process.env.LOCAL_HOST + `/reset-password/` + userID
-    }`,
-  };
-
-  transporter.sendMail(mailOpt, (err, info) => {
-    if (err) console.log("mail err: ", err);
-    else console.log("Sent mail");
-  });
-};
-
-//since it is implimented in flutter
-// AuthRoute.get("/logout", (req, res) => {
-//   // req.logOut();
-//   req.session.destroy(() => {
-//     res.clearCookie("jsonwebtoken");
-//     res.sendStatus(200);
-//   });
-// }); //ok
 
 AuthRoute.post("/signup", async (req, res) => {
   const { username, email, degree, branch, enrollment, phone, year } = req.body;
@@ -105,13 +70,16 @@ AuthRoute.post("/signup", async (req, res) => {
 }); //ok
 
 AuthRoute.post("/login", async (req, res) => {
-  const { email } = req.body;
+  const { email, OTP } = req.body;
   try {
     const user = await User.findOne({ email });
     if (!user) {
       res.send([]);
     } else {
-          res.send(user);
+      const verificationCode = generateVerificationCode();
+      sendVerificationEmail(email, verificationCode);
+      if(verificationCode == parseInt(OTP)) res.send(user).status(200);
+      else res.send("Wrong OTP.").status(401);
     }
   } catch (error) {
     console.log("error: ", error);
