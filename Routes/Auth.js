@@ -118,8 +118,7 @@ AuthRoute.post("/verify-email", (req, res) => {
     })
   }
   try {
-    res.cookie(`otp_${email}`, verificationCode);
-    res.sendStatus(200);
+    res.cookie(`otp_${email}`, verificationCode).status(200);
   } catch (err) {
     res.send({ "error": err });
   }
