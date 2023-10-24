@@ -6,8 +6,9 @@ const nodemailer = require("nodemailer");
 const User = require("../schema/UserSchema");
 const History = require("../schema/History");
 const session = require("express-session");
+const cookieParser = require('cookie-parser')
 // const EverificationCode = [];
-
+AuthRoute.use(cookieParser());
 const sess = {
   secret: `${process.env.SECRET}`,
   resave: false,
