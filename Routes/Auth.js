@@ -3,11 +3,24 @@ const express = require("express");
 const AuthRoute = express.Router();
 // const { sign } = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
-const bcrypt = require("bcrypt");
 const User = require("../schema/UserSchema");
 const History = require("../schema/History");
-
+const session = require("express-session");
 // const EverificationCode = [];
+
+const sess = {
+  secret: `${process.env.SECRET}`,
+  resave: false,
+  saveUninitialized: true,
+  cookie: {},
+};
+
+if (app.get("env") === "production") {
+  app.set("trust proxy", 1); // trust first proxy
+  sess.cookie.secure = true; // serve secure cookies
+}
+
+AuthRoute.use(session(sess));
 
 const generateVerificationCode = () => {
   //generating a 4 digit code
@@ -40,91 +53,100 @@ const sendVerificationEmail = (email, verificationCode) => {
 };
 
 AuthRoute.post("/signup", async (req, res) => {
-  const { username, email, degree, branch, enrollment, phone, year } = req.body;
-  
-  const isUserExist = await User.find({ email });
-  if (!isUserExist) {
-    try {
-      const result = await User.create({
-        username,
-        email,
-        enrollment,
-        phone,
-        year,
-        branch,
-        degree,
-      });
+  const { username, email, degree, branch, enrollment, phone, year, otp } =
+    req.body;
 
-      await History.create({
-        history: [],
-        _id: result._id,
-      });
+  if (parseInt(otp) == req.session[`otp_${email}`]) {
+    const isUserExist = await User.find({ email });
+    if (!isUserExist) {
+      try {
+        const result = await User.create({
+          username,
+          email,
+          enrollment,
+          phone,
+          year,
+          branch,
+          degree,
+        });
 
-      res.send(result);
-    } catch (error) {
-      console.log("error", error);
+        await History.create({
+          history: [],
+          _id: result._id,
+        });
+
+        res.send(result);
+      } catch (error) {
+        console.log("error", error);
+      }
+    } else {
+      res.sendStatus(400); // either pass!=cpass or user already exist
     }
+    req.session.destroy(()=>{
+      res.clearCookie(`otp_${email}`);
+    })
   } else {
-    res.sendStatus(400); // either pass!=cpass or user already exist
+    res.send("wrong otp").status(404);
   }
 }); //ok
 
 AuthRoute.post("/login", async (req, res) => {
-  const { email, OTP } = req.body;
-  try {
-    const user = await User.findOne({ email });
-    if (!user) {
-      res.send([]);
-    } else {
-      const verificationCode = generateVerificationCode();
-      sendVerificationEmail(email, verificationCode);
-      if(verificationCode == parseInt(OTP)) res.send(user).status(200);
-      else res.send("Wrong OTP.").status(401);
+  const { email, otp } = req.body;
+
+  if (parseInt(otp) == req.cookies[`otp_${email}`]) {
+    try {
+      const user = await User.findOne({ email });
+      if (!user) {
+        res.send([]).status(401);
+      } else {
+        res.send(user).status(200);
+      }
+    } catch (error) {
+      console.log("error: ", error);
     }
-  } catch (error) {
-    console.log("error: ", error);
+    req.session.destroy(()=>{
+      res.clearCookie(`otp_${email}`);
+    })
+  } else {
+    res.send("wrong otp").status(401);
   }
 }); //ok
 
-AuthRoute.post("/verify-email", async (req, res) => {
+AuthRoute.post("/verify-email", (req, res) => {
   const { email } = req.body;
-  const isUserExist = await User.findOne({ email });
-  if (!isUserExist) {
-    const verificationCode = generateVerificationCode();
-    sendVerificationEmail(email, verificationCode);
-    res.send(verificationCode).status(200);
-  } else {
-    res.send("User already exist.").status(409);
-  }
+
+  const verificationCode = generateVerificationCode();
+  sendVerificationEmail(email, verificationCode);
+  res.cookie(`otp_${email}`, verificationCode);
+  res.sendStatus(200);
 }); //ok
 
 AuthRoute.post("/edit/:userID", async (req, res) => {
   const userID = req.params.userID;
   const { username, email, degree, branch, enrollment, phone, year } = req.body;
-    try {
-      const updatedUser = await User.findByIdAndUpdate(
-        userID,
-        {
-          username,
-          email,
-          phone,
-          enrollment,
-          degree,
-          branch,
-          year,
-        },
-        { new: true }
-      );
+  try {
+    const updatedUser = await User.findByIdAndUpdate(
+      userID,
+      {
+        username,
+        email,
+        phone,
+        enrollment,
+        degree,
+        branch,
+        year,
+      },
+      { new: true }
+    );
 
-      if (!updatedUser) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      res.send(updatedUser);
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Server error" });
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
     }
-  
+    res.send(updatedUser);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
 }); //ok for now
 
 module.exports = AuthRoute;
