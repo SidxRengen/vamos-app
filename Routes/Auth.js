@@ -16,8 +16,8 @@ const sess = {
   cookie: {},
 };
 
-if (app.get("env") === "production") {
-  app.set("trust proxy", 1); // trust first proxy
+if (AuthRoute.get("env") === "production") {
+  AuthRoute.set("trust proxy", 1); // trust first proxy
   sess.cookie.secure = true; // serve secure cookies
 }
 
