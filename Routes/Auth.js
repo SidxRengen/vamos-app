@@ -1,27 +1,25 @@
 require("dotenv").config();
 const express = require("express");
 const AuthRoute = express.Router();
-// const { sign } = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
 const User = require("../schema/UserSchema");
 const History = require("../schema/History");
-const session = require("express-session");
-const cookieParser = require("cookie-parser");
-// const EverificationCode = [];
-AuthRoute.use(cookieParser());
-const sess = {
-  secret: `${process.env.SECRET}`,
-  resave: false,
-  saveUninitialized: true,
-  cookie: {},
-};
+const { createClient } = require("redis");
 
-if (AuthRoute.get("env") === "production") {
-  AuthRoute.set("trust proxy", 1); // trust first proxy
-  sess.cookie.secure = true; // serve secure cookies
-}
+//connecting to local redis for now
+const client = createClient({
+  password: `${process.env.REDIS_PASS}`,
+  socket: {
+    host: `${process.env.REDIS_ENDPOINT}`,
+    port: process.env.REDIS_PORT,
+  },
+});
 
-AuthRoute.use(session(sess));
+client.on("error", (err) => console.log("Redis Client Error", err));
+
+client.connect().then(() => {
+  console.log("connected!");
+});
 
 const generateVerificationCode = () => {
   //generating a 4 digit code
@@ -57,71 +55,88 @@ AuthRoute.post("/signup", async (req, res) => {
   const { username, email, degree, branch, enrollment, phone, year, otp } =
     req.body;
 
-  if (parseInt(otp) == req.session[`otp_${email}`]) {
-    const isUserExist = await User.find({ email });
-    if (!isUserExist) {
-      try {
-        const result = await User.create({
-          username,
-          email,
-          enrollment,
-          phone,
-          year,
-          branch,
-          degree,
-        });
+  let verificationOTP;
+  // try {
+  if (client.isOpen) {
+    verificationOTP = await client.get(`${email}`);
 
-        await History.create({
-          history: [],
-          _id: result._id,
-        });
+    if (parseInt(otp) == verificationOTP) {
+      const isUserExist = await User.find({ email });
+      if (!isUserExist) {
+        try {
+          const result = await User.create({
+            username,
+            email,
+            enrollment,
+            phone,
+            year,
+            branch,
+            degree,
+          });
 
-        res.send(result);
-      } catch (error) {
-        console.log("error", error);
+          await History.create({
+            history: [],
+            _id: result._id,
+          });
+
+          res.send(result);
+        } catch (error) {
+          console.log("error", error);
+        }
+        await client.disconnect();
+      } else {
+        res.sendStatus(400); // either pass!=cpass or user already exist
       }
     } else {
-      res.sendStatus(400); // either pass!=cpass or user already exist
+      res.send("wrong otp").status(404);
     }
   } else {
-    res.send("wrong otp").status(404);
+    res.send("Client Disconnected").status(401);
   }
+
+  // await client.disconnect();
 }); //ok
 
 AuthRoute.post("/login", async (req, res) => {
   const { email, otp } = req.body;
 
-  if (parseInt(otp) == req.cookies[`otp_${email}`]) {
-    try {
-      const user = await User.findOne({ email });
-      if (!user) {
-        res.send([]).status(401);
-      } else {
-        res.send(user).status(200);
+  let verificationOTP;
+  if (client.isOpen) {
+    verificationOTP = await client.get(`${email}`);
+
+    if (parseInt(otp) == verificationOTP) {
+      try {
+        const user = await User.findOne({ email });
+        if (!user) {
+          res.send([]).status(401);
+        } else {
+          res.send(user).status(200);
+          await client.disconnect();
+        }
+      } catch (error) {
+        console.log("error: ", error);
       }
-    } catch (error) {
-      console.log("error: ", error);
+    } else {
+      res.send("wrong otp").status(401);
     }
   } else {
-    res.send("wrong otp").status(401);
+    res.send("Client Disconnected").status(401);
   }
+  // await client.disconnect();
 }); //ok
 
-AuthRoute.post("/verify-email", (req, res) => {
+AuthRoute.post("/verify-email", async (req, res) => {
   const { email } = req.body;
 
   const verificationCode = generateVerificationCode();
   sendVerificationEmail(email, verificationCode);
-  if(req.cookies[`otp_${email}`]){
-    req.session.destroy(()=>{
-      res.clearCookie(`otp_${email}`);
-    })
-  }
   try {
-    res.cookie(`otp_${email}`, verificationCode).status(200);
+    await client.set(`${email}`, verificationCode);
+    res.sendStatus(200);
   } catch (err) {
-    res.send({ "error": err });
+    res.send({ error: err });
   }
+  // await client.disconnect();
 }); //ok
 
 AuthRoute.post("/edit/:userID", async (req, res) => {

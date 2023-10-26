@@ -18,7 +18,8 @@
     "helmet": "^7.0.0",
     "jsonwebtoken": "^9.0.1",
     "mongoose": "^7.4.3",
-    "nodemailer": "^6.9.4"
+    "nodemailer": "^6.9.4",
+    "redis": "^4.6.10"
   },
   "devDependencies": {
     "jest": "^29.6.4",
