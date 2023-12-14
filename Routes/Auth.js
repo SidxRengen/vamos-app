@@ -54,14 +54,13 @@ const sendVerificationEmail = (email, verificationCode) => {
 AuthRoute.post("/signup", async (req, res) => {
   const { username, email, degree, branch, enrollment, phone, year, otp } =
     req.body;
-
   let verificationOTP;
   // try {
   if (client.isOpen) {
     verificationOTP = await client.get(`${email}`);
 
     if (parseInt(otp) === parseInt(verificationOTP)) {
-      const isUserExist = await User.find({ email });
+      const isUserExist = await User.findOne({ email });
       if (!isUserExist) {
         try {
           const result = await User.create({
@@ -101,26 +100,30 @@ AuthRoute.post("/login", async (req, res) => {
   const { email, otp } = req.body;
 
   let verificationOTP;
-  if (client.isOpen) {
-    verificationOTP = await client.get(`${email}`);
+  try {
+    if (client.isOpen) {
+      verificationOTP = await client.get(`${email}`);
 
-    if (parseInt(otp) === parseInt(verificationOTP)) {
-      try {
-        const user = await User.findOne({ email });
-        if (!user) {
-          res.send([]).status(401);
-        } else {
-          res.send(user).status(200);
-          await client.disconnect();
+      if (parseInt(otp) === parseInt(verificationOTP)) {
+        try {
+          const user = await User.findOne({ email });
+          if (!user) {
+            res.send([]).status(401);
+          } else {
+            res.send(user).status(200);
+            await client.disconnect();
+          }
+        } catch (error) {
+          console.log("error: ", error);
         }
-      } catch (error) {
-        console.log("error: ", error);
+      } else {
+        res.send("wrong otp").status(401);
       }
     } else {
-      res.send("wrong otp").status(401);
+      res.send("Client Disconnected").status(401);
     }
-  } else {
-    res.send("Client Disconnected").status(401);
+  } catch (err) {
+    console.log(err);
   }
   // await client.disconnect();
 }); //ok
