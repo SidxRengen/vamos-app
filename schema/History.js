@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
 const HistorySchema = new Schema({
-    _id: {type:String, required:true},
+    userId: {type:String, required:true},
     history:[
         {
             date:{

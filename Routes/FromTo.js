@@ -6,7 +6,7 @@ const History = require("../schema/History");
 FromToRoute.post("/", async (req, res) => {
   const { from, to, userId, peeps } = req.body;
   try {
-    const userHistory = await History.findOne({ _id: userId });
+    const userHistory = await History.findOne({ userId });
     console.log(userHistory);
     const history = {
       from,
