@@ -60,7 +60,7 @@ AuthRoute.post("/signup", async (req, res) => {
   if (client.isOpen) {
     verificationOTP = await client.get(`${email}`);
 
-    if (parseInt(otp) == verificationOTP) {
+    if (parseInt(otp) === parseInt(verificationOTP)) {
       const isUserExist = await User.find({ email });
       if (!isUserExist) {
         try {
@@ -104,7 +104,7 @@ AuthRoute.post("/login", async (req, res) => {
   if (client.isOpen) {
     verificationOTP = await client.get(`${email}`);
 
-    if (parseInt(otp) == verificationOTP) {
+    if (parseInt(otp) === parseInt(verificationOTP)) {
       try {
         const user = await User.findOne({ email });
         if (!user) {
