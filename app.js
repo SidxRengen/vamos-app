@@ -14,6 +14,7 @@ mongoose.connect(process.env.MONGO_URL, {useUnifiedTopology:true, useNewUrlParse
 })
 
 const AuthRoute = require('./Routes/Auth');
+const DriverRoute = require('./Routes/Driver');
 
 // app.use(cookieParser());
 // app.use(session({
@@ -32,6 +33,7 @@ app.use(cors());
 
 app.use('/auth',AuthRoute);
 app.use('/from-to',FromToRoute);
+app.use('/drivers',DriverRoute);
 
 app.get('/',(req,res)=>{
     res.send({home:"True"}).status(200);
