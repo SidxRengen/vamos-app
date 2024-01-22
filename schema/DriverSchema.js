@@ -8,7 +8,8 @@ const DriverSchema = new Schema({
   vehicleRegistrationNumber: { type: Number, required: true },
   rating: { type: Number, required: true },
   numberOfTrips: { type: Number, required: true },
-  phoneNumber: { type: String, required: true }
+  phoneNumber: { type: String, required: true },
+  password: { type: String, required: true },
 });
 
 const Driver = mongoose.model("Driver", DriverSchema);
