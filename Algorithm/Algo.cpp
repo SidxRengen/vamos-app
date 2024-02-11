@@ -4,72 +4,91 @@ const int N=200;
 int certain_limit=3;
 const int inf=1e18;
 
-set<int> findE(int source,int destination,vector<pair<int,int>>g[],int dist[],int par[],int N){
-    dist[source]=0;par[source]=source;
-    priority_queue<pair<int,pair<int,int>>> q; //here first int is for distance and second int is for node and third int is for parent
-    q.push({0,{source,source}});
-    while(!q.empty()){
-        auto it=q.top();
-        q.pop();
-        int node=it.second.first;
-        int distt=it.first;int pari=it.second.first;
-        for(auto child:g[node]){
-            int child_node=child.first;
-            int wt=child.second;
-            if(wt+distt<dist[child_node]){
-                par[child_node]=pari;
-                dist[child_node]=distt+wt;
-                q.push({dist[child_node],{child_node,par[child_node]}});
-            }
-        }
-    }
-    set<int>ans;
-    int posi=destination;
-    while(par[posi]!=posi){
-        ans.insert(posi);
-        posi=par[posi];
-    }
-    return ans;
-}
+set<int> findE(int source, int destination, vector<pair<int, int>> g[], int n) {
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+    vector<int> dist(n + 1, 1e9), parent(n + 1);
 
-int dij(int source,int destination,vector<pair<int,int>>g[],int dist[],int N){
-    dist[source]=0;
-    priority_queue<pair<int,int>> q; //here first int is for distance and second int is for node
-    q.push({0,source});
-    while(!q.empty()){
-        auto it=q.top();
-        q.pop();
-        int node=it.second;
-        int distt=it.first;
-        for(auto child:g[node]){
-            int child_node=child.first;
-            int wt=child.second;
-            if(wt+distt<dist[child_node]){
-                dist[child_node]=distt+wt;
-                q.push({dist[child_node],child_node});
+    for (int i = 1; i <= n; i++)
+        parent[i] = i;
+
+    dist[source] = 0;
+    pq.push({0, source});
+
+    while (!pq.empty()) {
+        auto it = pq.top();
+        pq.pop();
+        int node = it.second;
+        int dis = it.first;
+
+        for (auto it : g[node]) {
+            int adjNode = it.first;
+            int edW = it.second;
+
+            if (dis + edW < dist[adjNode]) {
+                dist[adjNode] = dis + edW;
+                pq.push({dis + edW, adjNode});
+                parent[adjNode] = node;
             }
         }
     }
-    return dist[destination];
+
+    set<int> path;
+    if (dist[destination] == 1e9)
+        return path;
+
+    int node = destination;
+    while (parent[node] != node) {
+        path.insert(node);
+        node = parent[node];
+    }
+    path.insert(source);
+
+    reverse(path.begin(), path.end());
+    return path;
 }
-int solve(int src,int dest,vector<pair<int,int>>g[],vector<deque<pair<int,int>>>&curr,vector<int>&runn,vector<deque<pair<int,int>>>&pend,vector<int>&loc){
+int dij(int source,int destination,vector<pair<int,int>>g[],int n){
+    priority_queue<pair<int,int>,vector<pair<int,int> >,greater<pair<int,int>>> pq;
+	vector<int> distTo(n+1,INT_MAX);//1-indexed array for calculating shortest paths
+	distTo[source] = 0;
+	pq.push(make_pair(0,source));	// (dist,source)
+	while( !pq.empty() ){
+		int dist = pq.top().first;
+		int prev = pq.top().second;
+		pq.pop();
+		vector<pair<int,int> >::iterator it;
+		for( it = g[prev].begin() ; it != g[prev].end() ; it++){
+			int next = it->first;
+			int nextDist = it->second;
+			if( distTo[next] > distTo[prev] + nextDist){
+				distTo[next] = distTo[prev] + nextDist;
+				pq.push(make_pair(distTo[next], next));
+			}
+		}
+	}
+    return distTo[destination];
+}
+int solve(int src,int dest,vector<pair<int,int>>g[],vector<deque<pair<int,int>>>&curr,vector<int>&runn,vector<deque<pair<int,int>>>&pend,vector<int>&loc,int vis[],int &aa){
 
     queue<int>q;
     for(int i=0;i<runn.size();i++){
         q.push(runn[i]);
 
     }
-    int ans=1e8;int aa=-1;
-    int dis0[N]={inf};
-    int aoo=dij(src,dest,g,dis0,N);
+    int ans=1e5;
+    int aoo=dij(src,dest,g,N);
+    cout<<"aoo"<<" "<<aoo<<endl;
     while(!q.empty()){
         auto it=q.front();
         q.pop();
 
-
+        if(vis[it]==1){
+            continue;
+        }
+        else if(vis[it]!=1){
+        vis[it]=1;
         if(pend[it].size()==0&&curr[it].size()==0){
-             int dist[N]={inf};
-             int tempp=dij(loc[it],src,g,dist,N);
+        //     int dist[N]={inf};
+             int tempp=dij(loc[it],src,g,N);
 
              if(ans>tempp){
                  ans=tempp;
@@ -90,13 +109,11 @@ int solve(int src,int dest,vector<pair<int,int>>g[],vector<deque<pair<int,int>>>
                 int u_des=pp.second;
                 //wait for path checking
                 set<int>s1;
-                int dist9[N]={inf};int par1[N];
-                for(int i=0;i<N;i++){
-                    par1[i]=i;
-                }
-                s1=findE(loc[it],src,g,dist9,par1,N);
-                int dis2[N]={inf};
-                int dd2=dij(loc[it],src,g,dis2,N);
+
+                s1=findE(loc[it],src,g,N);
+               // int dis2[N]={inf};
+                int dd2=dij(loc[it],src,g,N);
+                cout<<"dd2"<<" <<dd2"<<endl;
                 if(s1.find(u_des)!=s1.end()){
 
                      if(ans>dd2){
@@ -107,122 +124,122 @@ int solve(int src,int dest,vector<pair<int,int>>g[],vector<deque<pair<int,int>>>
                 }
                 else if(s1.find(u_des)==s1.end()){
                       set<int>s2;
-                      int dist10[N]={inf};int par2[N];
-                      for(int i=0;i<N;i++){
+                    //  int dist10[N]={inf};int par2[N];
+                      /*for(int i=0;i<N;i++){
                         par2[i]=i;
-                      }
-                      s2=findE(loc[it],u_des,g,dist10,par2,N);
+                      }*/
+                      s2=findE(loc[it],u_des,g,N);
                       if(s2.find(src)!=s2.end()){
                           if(ans>dd2){
                           ans=dd2;
                           aa=it;
-                    }
+                         }
 
-                 }
-
-
+                      }
 
 
 
 
+
+                }
 
 
               else{
 
 
 
-                int dis1[N]={inf};
-                int dd1=dij(loc[it],u_des,g,dis1,N);
+          //      int dis1[N]={inf};
+                int dd1=dij(loc[it],u_des,g,N);
 
-                int dis3[N]={inf};
-                int dd3=dij(src,u_des,g,dis3,N);
+              //  int dis3[N]={inf};
+                int dd3=dij(src,u_des,g,N);
 
-                if(dd2+dd3-dd1>certain_limit&&dd1+dd3>ans)continue;
+                if(dd2+dd3-dd1>certain_limit)continue;
 
                 else{
 
-                    int dis5[N]={inf};int dd20=dij(loc[it],src,g,dis5,N);
-                    if(dd20<ans){
-                        ans=dd20;
-                        aa=it;
-                    }
-                }
-            }
-        }
-            }
-            else if(curr[it].size()==0){
-                auto t=pend[it];
-                auto pp=t.front();
-                int pend_sr=pp.first;
-                int pend_des=pp.second;
-
-
-
-               /* set<int>s3;
-                int dis12[N]={inf};
-                s1=findE(loc[it],src,g,dist12,N);
-                int dis2[N]={inf};
-                int dd2=dij(loc[it],src,g,dis2,N);
-                if(s1.find(u_des)!=s1.end()){
-
-                     if(ans>dd2){
+                   // int dis5[N]={inf};int dd20=dij(loc[it],src,g,dis5,N);
+                    if(dd2<ans){
                         ans=dd2;
                         aa=it;
-                     }
-
-                }
-                else if(s1.find(u_des)==s1.end()){
-                      set<int>s2;
-                      int dis10[N]={inf};
-                      s2=findE(loc[it],u_des,g,dist10,N);
-                      if(s2.find(src)!=s2.end()){
-                          if(ans>dd2){
-                          ans=dd2;
-                          aa=it;
-                    }
-
-                 }
-                }
-
-
-
-
-
-
-*/
-
-
-
-
-
-
-
-
-
-
-
-
-                int dis6[N]={inf};
-                int dd1=dij(loc[it],pend_sr,g,dis6,N);
-                int dis7[N]={inf};
-                int dd2=dij(loc[it],src,g,dis7,N);
-                int dis8[N]={inf};
-                int dd3=dij(src,pend_sr,g,dis8,N);
-                if(dd2+dd3-dd1>certain_limit)continue;
-                else{
-                    if(dd2+aoo<ans){
-
-                        ans=dd2+aoo;
-                        aa=it;
                     }
                 }
-
             }
         }
+
+
+            else if(curr[it].size()==0){
+
+
+                auto t=pend[it];
+                auto pp=t.front();
+                t.pop_front();
+                int u_src=pp.first;
+                int u_des=pp.second;
+
+
+                set<int>s1;
+
+                s1=findE(loc[it],u_src,g,N);
+
+                int tempp=dij(loc[it],src,g,N);
+                if(s1.find(src)!=s1.end()){
+
+
+                            if(ans>tempp){
+                                ans=tempp;
+                                aa=it;
+
+                            }
+                }
+                else if(s1.find(src)==s1.end()){
+
+                   int primary=dij(loc[it],u_src,g,N);
+
+
+
+                   vector<deque<pair<int,int>>>ves(1);
+
+                   ves[0].push_back({u_src,u_des});vector<int>ronn(1);
+                   ronn.push_back(0);
+                   vector<deque<pair<int,int>>>pd(1);
+                   int visi[1]={0};int aaa=-1;
+
+
+
+
+
+
+
+
+                }
+
+
+
+            }
+
+
+
+
+
+        }
+
+
+
+
+
+
+
+                    }
+
+
     }
+    if(aa!=-1){
     auto it=pend[aa];
     it.push_back({src,dest});
-    return aa;
+    }
+    //cout<<aa<<endl;
+    return ans;
 }
 
 int main(){
@@ -246,9 +263,12 @@ int main(){
     g[8].push_back({9,1});
     g[9].push_back({8,1});
     g[9].push_back({10,1});
+    g[10].push_back({9,1});
     g[10].push_back({11,1});
     g[11].push_back({10,1});
-    g[11].push_back({12,1});
+    g[11].push_back({4,1});
+   // g[4].push_back({11,1});
+
     g[12].push_back({11,1});
     g[12].push_back({13,1});
     g[13].push_back({12,1});
@@ -288,8 +308,8 @@ int main(){
     g[30].push_back({29,1});
     g[30].push_back({31,1});
     g[31].push_back({32,1});
-    g[31].push_back({33,1});
     g[32].push_back({31,1});
+    g[31].push_back({33,1});
     g[33].push_back({31,1});
     g[33].push_back({34,1});
     g[34].push_back({33,1});
@@ -302,16 +322,16 @@ int main(){
     g[37].push_back({38,1});
     g[38].push_back({37,1});
     g[38].push_back({22,1});
-    g[36].push_back({22,1});
     g[22].push_back({38,1});
+    g[36].push_back({22,1});
     g[22].push_back({36,1});
 
     int src;int dest;
     cin>>src>>dest;
     vector<deque<pair<int,int>>>curr(3);
-    vector<int>runn(5);
+    vector<int>runn(3);
     vector<deque<pair<int,int>>>pend(3);
-    for(int i=0;i<3;i++){
+     for(int i=0;i<3;i++){
         deque<pair<int,int>>dq;
         int x;
         cin>>x;
@@ -323,12 +343,23 @@ int main(){
         curr.push_back(dq);
     }
     for(int i=0;i<3;i++){
+        deque<pair<int,int>>dq;
+        int x;
+        cin>>x;
+        for(int j=0;j<x;j++){
+            int y,z;
+            cin>>y>>z;
+            dq.push_back({y,z});
+        }
+        pend.push_back(dq);
+    }
+    for(int i=0;i<3;i++){
         cin>>runn[i];
     }
 
-    vector<int>loc(3);
-    for(int i=0;i<3;i++)cin>>loc[i];
-    int ans=solve(src,dest,g,curr,runn,pend,loc);
+    vector<int>loc(3);int vis[N]={0};
+    for(int i=0;i<3;i++)cin>>loc[i];int aa=-1;
+    int ans=solve(src,dest,g,curr,runn,pend,loc,vis,aa);
 
-    cout<<ans<<endl;
+    cout<<aa<<endl;
 }
