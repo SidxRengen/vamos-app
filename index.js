@@ -1,0 +1,490 @@
+class PriorityQueue {
+    constructor() {
+        this.elements = [];
+    }
+
+    enqueue(element) {
+        this.elements.push(element);
+        this.elements.sort((a, b) => a[0] - b[0]);
+    }
+
+    dequeue() {
+        return this.elements.shift();
+    }
+
+    isEmpty() {
+        return this.elements.length === 0;
+    }
+
+    peek() {
+        return !this.isEmpty() ? this.elements[0] : undefined;
+    }
+
+    size() {
+        return this.elements.length;
+    }
+}
+
+const N = 78;
+let certain_limit = 3;
+const inf = 1e18;
+let ab = {
+    value: -1
+};
+let ans = {
+    value: 1e5
+};
+
+const toRadians = (degree) => {
+    let one_deg = Math.PI / 180;
+    return (one_deg * degree);
+};
+
+const distance = (lat1, long1, lat2, long2) => {
+    lat1 = toRadians(lat1);
+    long1 = toRadians(long1);
+    lat2 = toRadians(lat2);
+    long2 = toRadians(long2);
+    let dlong = long2 - long1;
+    let dlat = lat2 - lat1;
+    let ans = Math.pow(Math.sin(dlat / 2), 2) +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.pow(Math.sin(dlong / 2), 2);
+    ans = 2 * Math.asin(Math.sqrt(ans));
+    let R = 6371;
+    ans = ans * R;
+    return ans*1000;
+    
+};
+
+
+function findE(source, destination, g, n) {
+    let pq = new PriorityQueue();
+    let dist = new Array(n + 1).fill(1e9);
+    let parent = new Array(n + 1);
+    for (let i = 1; i <= n; i++)
+        parent[i] = i;
+    dist[source] = 0;
+    pq.enqueue([0, source]);
+    while (!pq.isEmpty()) {
+        let it = pq.peek();
+        pq.dequeue();
+        let node = it[1];
+        let dis = it[0];
+        for (let i = 0; i < g[node].length; i++) {
+            let adjNode = g[node][i][0];
+            let edW = g[node][i][1];
+            if (dis + edW < dist[adjNode]) {
+                dist[adjNode] = dis + edW;
+                pq.enqueue([dis + edW, adjNode]);
+                parent[adjNode] = node;
+            }
+        }
+    }
+    let path = new Set();
+    if (dist[destination] == 1e9)
+        return path;
+    let node = destination;
+    while (parent[node] != node) {
+        path.add(node);
+        node = parent[node];
+    }
+    path.add(source);
+    let rpath = new Set();
+    let rit = path.values();
+    for (let i = 0; i < path.size; i++) {
+        rpath.add(rit.next().value);
+    }
+    return rpath;
+}
+
+function dij(source, destination, g, n) {
+    let pq = new PriorityQueue();
+    let distTo = new Array(n + 1).fill(Number.MAX_VALUE);
+    distTo[source] = 0;
+    pq.enqueue([0, source]);
+    while (!pq.isEmpty()) {
+        let dist = pq.peek()[0];
+        let prev = pq.peek()[1];
+        pq.dequeue();
+        for (let i = 0; i < g[prev].length; i++) {
+            let next = g[prev][i][0];
+            let nextDist = g[prev][i][1];
+            if (distTo[next] > distTo[prev] + nextDist) {
+                distTo[next] = distTo[prev] + nextDist;
+                pq.enqueue([distTo[next], next]);
+            }
+        }
+    }
+    return distTo[destination];
+}
+
+function solve(src, dest, g, curr, runn, pend, loc, vis) {
+    let q = [];
+    for (let i = 0; i < runn.length; i++) {
+        q.push(runn[i]);
+    }
+
+    while (q.length > 0) {
+        let it = q[0];
+        q.shift();
+        if (vis[it] == 1) {
+            continue;
+        } else if (vis[it] == 0) {
+            vis[it] = 1;
+            if (pend[it].length == 0 && curr[it].length == 0) {
+                let tempp = dij(loc[it], src, g, N);
+                if (ans.value > tempp) {
+                    ans.value = tempp;
+                    ab.value = it;
+                }
+            } else if (pend[it].length + curr[it].length >= 6) {
+                continue;
+            } else {
+                if (curr[it].length > 0 && curr[it].length < 4) {
+                    let t = curr[it];
+                    let pp = t[0];
+                    let u_des = pp[1];
+                    let s1 = findE(loc[it], src, g, N);
+                    let dd2 = dij(loc[it], src, g, N);
+                    if (s1.has(u_des)) {
+                        if (ans.value > dd2) {
+                            ans.value = dd2;
+                            ab.value = it;
+                        }
+                    } else if (!s1.has(u_des)) {
+                        let s2 = findE(loc[it], u_des, g, N);
+                        if (s2.has(src)) {
+                            if (ans.value > dd2) {
+                                ans.value = dd2;
+                                ab.value = it;
+                            }
+                        } else {
+                            let dd1 = dij(loc[it], u_des, g, N);
+                            let dd3 = dij(src, u_des, g, N);
+                            if (dd2 + dd3 - dd1 > certain_limit) {
+                                continue;
+                            } else {
+                                if (dd2 < ans.value || dd1 + dd3 < ans.value) {
+                                    ans.value = dd2;
+                                    ab.value = it;
+                                }
+                            }
+                        }
+                    }
+                } else if (curr[it].length == 0) {
+                    let t = pend[it];
+                    let pp = t[0];
+                    t.shift();
+                    let u_src = pp[0];
+                    let u_dess = pp[1];
+                    let s1 = findE(loc[it], u_src, g, N);
+                    let tempp = dij(loc[it], src, g, N);
+                    if (s1.has(src)) {
+                        if (ans.value > tempp) {
+                            ans.value = tempp;
+                            ab.value = it;
+                        }
+                    } else if (!s1.has(src)) {
+                        let primary = dij(loc[it], u_src, g, N);
+                        loc[it] = u_src;
+                        let u_des = u_dess;
+                        let s1 = findE(loc[it], src, g, N);
+                        let dd2 = dij(loc[it], src, g, N);
+                        if (s1.has(u_des)) {
+                            if (ans.value > dd2 + primary) {
+                                ans.value = dd2 + primary;
+                                ab.value = it;
+                            }
+                        } else if (!s1.has(u_des)) {
+                            let s2 = findE(loc[it], u_des, g, N);
+                            if (s2.has(src)) {
+                                if (ans.value > dd2 + primary) {
+                                    ans.value = dd2 + primary;
+                                    ab.value = it;
+                                }
+                            } else {
+                                let dd1 = dij(loc[it], u_des, g, N);
+                                let dd3 = dij(src, u_des, g, N);
+                                if (dd2 + dd3 - dd1 > certain_limit)
+                                    continue;
+                                else {
+                                    if (dd2 + primary < ans.value || dd1 + dd3 + primary < ans.value) {
+                                        ans.value = dd2 + primary;
+
+                                        ab.value = it;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (ab.value != -1) {
+        let it = pend[ab.value];
+        it.push([src, dest]);
+    }
+}
+function fill_weight(g, lat, log) {
+    for(let i = 0; i < g.length; i++) {
+        for(let j = 0; j < g[i].length; j++) {
+            let node = g[i][j][0];
+            g[i][j][1] = distance(lat[i], log[i], lat[node], log[node]);
+        }
+    }
+}
+
+// function fill_weight(src, g, N, lat, log, viss) {
+//     let q = [];
+//     q.push(src);
+//     while (q.length > 0) {
+//         let it = q[0];
+//         q.shift();
+//         for (let i = 0; i < g[it].length; i++) {
+//             let node = g[it][i][0];
+//             let wt = g[it][i][1];
+//             if (viss[node] == 0) {
+//                 wt = Math.floor(distance(lat[it], log[it], lat[node], log[node]));
+//                 wt /= 16;
+//                 wt *= 60;
+//                 g[it][i][1] = wt;
+//                 q.push(node);
+//                 viss[node] = 1;
+//             }
+//         }
+//     }
+// }
+let g = new Array(N);
+for (let i = 0; i < N; i++) {
+    g[i] = [];
+}
+g[0].push([1, 1]);
+g[1].push([0, 1]);
+g[1].push([2, 1]);
+g[2].push([1, 1]);
+g[2].push([3, 1]);
+g[3].push([2, 1]);
+g[3].push([4, 1]);
+g[4].push([3, 1]);
+g[4].push([5, 1]);
+g[5].push([4, 1]);
+g[5].push([6, 1]);
+g[6].push([5, 1]);
+g[6].push([7, 1]);
+g[7].push([6, 1]);
+g[7].push([8, 1]);
+g[8].push([7, 1]);
+g[8].push([12, 1]);
+g[12].push([8, 1]);
+g[8].push([11, 1]);
+g[11].push([8, 1]);
+g[11].push([13, 1]);
+g[13].push([11, 1]);
+g[7].push([10, 1]);
+g[10].push([7, 1]);
+g[10].push([13, 1]);
+g[13].push([10, 1]);
+g[13].push([14, 1]);
+g[14].push([13, 1]);
+g[13].push([15, 1]);
+g[15].push([13, 1]);
+g[15].push([16, 1]);
+g[16].push([15, 1]);
+g[16].push([17, 1]);
+g[17].push([16, 1]);
+g[17].push([18, 1]);
+g[18].push([17, 1]);
+g[18].push([19, 1]);
+g[19].push([18, 1]);
+g[18].push([21, 1]);
+g[21].push([18, 1]);
+g[21].push([20, 1]);
+g[20].push([21, 1]);
+g[20].push([22, 1]);
+g[22].push([20, 1]);
+g[22].push([23, 1]);
+g[23].push([22, 1]);
+g[23].push([25, 1]);
+g[25].push([23, 1]);
+g[6].push([77, 1]);
+g[77].push([6, 1]);
+g[77].push([65, 1]);
+g[65].push([77, 1]);
+g[65].push([66, 1]);
+g[66].push([65, 1]);
+g[66].push([67, 1]);
+g[67].push([66, 1]);
+g[66].push([64, 1]);
+g[64].push([66, 1]);
+g[64].push([63, 1]);
+g[63].push([64, 1]);
+g[63].push([60, 1]);
+g[60].push([63, 1]);
+g[60].push([58, 1]);
+g[58].push([60, 1]);
+g[58].push([59, 1]);
+g[59].push([58, 1]);
+g[59].push([62, 1]);
+g[62].push([59, 1]);
+g[60].push([57, 1]);
+g[57].push([60, 1]);
+g[57].push([56, 1]);
+g[56].push([57, 1]);
+g[56].push([52, 1]);
+g[52].push([56, 1]);
+g[52].push([50, 1]);
+g[50].push([52, 1]);
+g[50].push([51, 1]);
+g[51].push([50, 1]);
+g[50].push([37, 1]);
+g[37].push([50, 1]);
+g[37].push([36, 1]);
+g[36].push([37, 1]);
+g[37].push([38, 1]);
+g[38].push([37, 1]);
+g[36].push([38, 1]);
+g[38].push([36, 1]);
+g[37].push([33, 1]);
+g[33].push([37, 1]);
+g[36].push([33, 1]);
+g[33].push([36, 1]);
+g[33].push([32, 1]);
+g[32].push([33, 1]);
+g[32].push([39, 1]);
+g[39].push([32, 1]);
+g[32].push([31, 1]);
+g[31].push([32, 1]);
+g[39].push([31, 1]);
+g[31].push([39, 1]);
+g[31].push([46, 1]);
+g[46].push([31, 1]);
+g[39].push([46, 1]);
+g[46].push([39, 1]);
+g[32].push([46, 1]);
+g[46].push([32, 1]);
+g[46].push([44, 1]);
+g[44].push([46, 1]);
+g[46].push([45, 1]);
+g[45].push([46, 1]);
+g[44].push([45, 1]);
+g[45].push([47, 1]);
+g[47].push([45, 1]);
+g[45].push([49, 1]);
+g[49].push([45, 1]);
+g[49].push([20, 1]);
+g[20].push([49, 1]);
+g[45].push([20, 1]);
+g[49].push([28, 1]);
+g[28].push([49, 1]);
+g[28].push([27, 1]);
+g[27].push([28, 1]);
+g[27].push([26, 1]);
+g[26].push([27, 1]);
+g[26].push([24, 1]);
+g[24].push([26, 1]);
+g[28].push([29, 1]);
+g[29].push([28, 1]);
+g[28].push([31, 1]);
+g[31].push([28, 1]);
+g[31].push([29, 1]);
+g[29].push([31, 1]);
+g[29].push([30, 1]);
+g[30].push([29, 1]);
+g[39].push([54, 1]);
+g[54].push([39, 1]);
+g[54].push([38, 1]);
+g[38].push([54, 1]);
+g[54].push([40, 1]);
+g[40].push([54, 1]);
+g[40].push([55, 1]);
+g[55].push([40, 1]);
+g[55].push([44, 1]);
+g[55].push([44, 1]);
+g[40].push([41, 1]);
+g[41].push([40, 1]);
+g[41].push([75, 1]);
+g[75].push([41, 1]);
+g[75].push([74, 1]);
+g[74].push([75, 1]);
+g[74].push([73, 1]);
+g[73].push([74, 1]);
+g[73].push([71, 1]);
+g[71].push([73, 1]);
+g[71].push([68, 1]);
+g[68].push([71, 1]);
+g[68].push([69, 1]);
+g[69].push([68, 1]);
+g[69].push([77, 1]);
+g[77].push([69, 1]);
+g[60].push([77, 1]);
+g[77].push([60, 1]);
+g[68].push([76, 1]);
+g[76].push([68, 1]);
+let viss = new Array(N).fill(0);
+let lat = [29.8717137, 29.87145722, 29.87114618, 29.87090678, 29.87067252, 29.86972005, 29.86839243, 29.86847592, 29.86847592, 29.86670752, 29.86831709, 29.8694202, 29.87056477, 29.86774025, 29.87056477, 29.86757302, 29.86664112, 29.86585156, 29.86496993, 29.86328363, 29.86459086, 29.86445898, 29.86353484, 29.86255724, 29.86286063, 29.8621441, 29.86278818, 29.86304172, 29.86283703, 29.86233426, 29.86160886, 29.86304042, 29.86241136, 29.86192986, 29.86218323, 29.86218512, 29.86084124, 29.86208338, 29.86292077, 29.86283958, 29.86372558, 29.8646746, 29.86428848, 29.86414495, 29.86408379, 29.86432296, 29.86400034, 29.86386089, 29.86358137, 29.86350129, 29.86257883, 29.86187868, 29.86285098, 29.86374419, 29.86311615, 29.86448619, 29.86225086, 29.86318128, 29.86364184, 29.86519848, 29.864264, 29.864264, 29.86469712, 29.86545149, 29.86612319, 29.86755136, 29.86818218, 29.86876564, 29.86683778, 29.86742097, 29.8671857, 29.86642522, 29.86525378, 29.86553012, 29.86480429, 29.86472969, 29.86600499, 29.86796008];
+let log = [77.89487572, 77.89494066, 77.89500536, 77.89504486, 77.89509651, 77.89565422, 77.895866, 77.8967253, 77.89663947, 77.897771, 77.89766908, 77.8976748, 77.89837647, 77.89914966, 77.89955735, 77.90048432, 77.90020537, 77.90101647, 77.90084159, 77.90278673, 77.90033519, 77.90003371, 77.90005088, 77.90005946, 77.89995187, 77.90002966, 77.89964855, 77.89891362, 77.89848447, 77.89783133, 77.89867759, 77.89719815, 77.89693683, 77.89645672, 77.89633709, 77.89600369, 77.89572716, 77.89460063, 77.89545894, 77.89646637, 77.89574862, 77.8948313, 77.89678395, 77.89640801, 77.89654255, 77.89893347, 77.89691001, 77.89831699, 77.89652377, 77.89888358, 77.89350629, 77.89293766, 77.89316297, 77.8941983, 77.89395154, 77.89590418, 77.89156437, 77.89097428, 77.89052367, 77.89011771, 77.89289112, 77.89289112, 77.89084393, 77.89139271, 77.8910982, 77.89103436, 77.89074898, 77.89013422, 77.89357603, 77.89368546, 77.89321017, 77.89476373, 77.89504856, 77.89433301, 77.8941002, 77.8954741, 77.89333692, 77.89380469];
+
+let src;
+let dest;
+src = 28;
+dest = 65;
+//   src = parseInt(prompt("Enter source: "));
+//   dest = parseInt(prompt("Enter destination: "));
+let curr = new Array(4);
+let runn = new Array(4);
+let pend = new Array(4);
+for (let i = 0; i < 4; i++) {
+    curr[i] = [];
+    //   let x =1;
+    // //   let x = parseInt(prompt("Enter number of elements in curr[" + i + "]: "));
+    //   for (let j = 0; j < x; j++) {
+    //     let y = ;
+    //     let z= ;
+    //     //   let y = parseInt(prompt("Enter y: "));
+    //     //   let z = parseInt(prompt("Enter z: "));
+    //       curr[i].push([y, z]);
+    //   }
+}
+
+curr[0].push([25, 50],[26,37]);
+curr[1].push([34, 77]);
+//curr[2].push([]);
+curr[3].push([51, 73]);
+
+
+for (let i = 0; i < 4; i++) {
+    pend[i] = [];
+    //   let x = parseInt(prompt("Enter number of elements in pend[" + i + "]: "));
+    //   for (let j = 0; j < x; j++) {
+    //       let y = parseInt(prompt("Enter y: "));
+    //       let z = parseInt(prompt("Enter z: "));
+    //       pend[i].push([y, z]);
+    //   }
+}
+
+//pend[0].push([]);
+//pend[1].push([]);
+pend[2].push([39, 76]);
+//pend[3].push([]);
+
+for (let i = 0; i < 4; i++) {
+    runn[i] = i;
+    //   runn[i] = parseInt(prompt("Enter runn[" + i + "]: "));
+}
+
+let loc = new Array(4);
+let vis = new Array(N).fill(0);
+
+//   for (let i = 0; i < 4; i++) {
+//       loc[i] = parseInt(prompt("Enter loc[" + i + "]: "));
+//   }
+
+loc[0] = 25;
+loc[1] = 34;
+loc[2] = 36;
+loc[3] = 51;
+
+solve(src, dest, g, curr, runn, pend, loc, vis);
+console.log(ab.value);
