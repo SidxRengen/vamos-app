@@ -28,8 +28,8 @@ let log = [
   77.89074898, 77.89013422, 77.89357603, 77.89368546, 77.89321017, 77.89476373,
   77.89504856, 77.89433301, 77.8941002, 77.8954741, 77.89333692, 77.89380469,
 ];
-let aoto_lat = 29.87090679;
-let aoto_log = 77.89504486;
+let aoto_lat = 29.87090680;
+let aoto_log = 77.89504496;
 const toRadians = (degree) => {
   let one_deg = Math.PI / 180;
   return one_deg * degree;
@@ -61,4 +61,4 @@ for (let i = 0; i < lat.length; i++) {
   }
 }
 console.log(ind);
-console.log(lat.length);
+// console.log(lat.length);

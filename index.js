@@ -428,7 +428,7 @@ let log = [77.89487572, 77.89494066, 77.89500536, 77.89504486, 77.89509651, 77.8
 
 let src;
 let dest;
-src = 28;
+src = 34;
 dest = 65;
 //   src = parseInt(prompt("Enter source: "));
 //   dest = parseInt(prompt("Enter destination: "));
@@ -481,7 +481,7 @@ let vis = new Array(N).fill(0);
 //       loc[i] = parseInt(prompt("Enter loc[" + i + "]: "));
 //   }
 
-loc[0] = 25;
+loc[0] = 21;
 loc[1] = 34;
 loc[2] = 36;
 loc[3] = 51;

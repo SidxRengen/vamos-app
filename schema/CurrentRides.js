@@ -2,7 +2,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
-const PendingRides = new Schema({
+const CurrentRides = new Schema({
   userId: { type: String, required: true },
   date: {
     type: Date,
