@@ -21,6 +21,7 @@ PathRoute.get("pending", async (req, res) => {
     console.log(error);
   }
 });
+//create pending
 PathRoute.post("pending", async (req, res) => {
   try {
     const { from, to, userId } = await req.body;
@@ -565,7 +566,7 @@ PathRoute.post("pending", async (req, res) => {
 });
 
 //current rides
-PathRoute.get("current", async (req, res) => {
+PathRoute.get("/current", async (req, res) => {
   try {
     let curr = await currentRides.find();
     if (curr) {
@@ -579,12 +580,13 @@ PathRoute.get("current", async (req, res) => {
 });
 PathRoute.post("/current", async (req, res) => {
   try {
-    const { pendingId } = await req.body;
+    const { pendingId, otp } = await req.body;
     //algo part
     // const Taxis = TaxiLocation.find();
     const ride = await pendingRides.findById(pendingId);
+
     try {
-      if (ride) {
+      if (ride && otp === ride?.otp) {
         const ride = await currentRides.create(ride);
         ride.save();
         res.send(ride);
@@ -600,49 +602,20 @@ PathRoute.post("/current", async (req, res) => {
 
 //driver complete
 PathRoute.post("/complete", async (req, res) => {
+  const { currentId } = await req.body;
   try {
-    const { userId, Id, otp } = await req.body;
-    try {
-      if (await currentRides.findById(Id)) {
-        const ride = await currentRides.findById(Id);
-        if (ride.otp == otp && ride.userId == userId) {
-          await currentRides.findByIdAndDelete(Id);
-          if (await History.find({ userId: userId })) {
-            const userHistory = await History.find({ userId: userId });
-            userHistory.push({
-              date: ride.date,
-              from: ride.from,
-              to: ride.to,
-              peeps: ride.peeps,
-            });
-            res.send(userHistory);
-          } else {
-            const completedride = await History.create({
-              userId: userId,
-              history: [
-                ...history,
-                {
-                  date: ride.date,
-                  from: ride.from,
-                  to: ride.to,
-                  peeps: ride.peeps,
-                  driver_details: ride.driver_details,
-                },
-              ],
-            });
-            res.send(completedride);
-          }
-          res.sendStatus(200);
-        }
-      } else {
-        res.send("not found");
+    if (await currentRides.findById(currentId)) {
+      const ride = await currentRides.findById(currentId);
+      if (ride) {
+        await currentRides.findByIdAndDelete(Id);
+        await History.create(ride);
+        res.sendStatus(200);
       }
-    } catch (error) {
-      console.log(error);
+    } else {
+      res.send("not found");
     }
   } catch (error) {
     console.log(error);
-    res.sendStatus(400);
   }
 });
 

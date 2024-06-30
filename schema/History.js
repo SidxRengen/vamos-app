@@ -4,28 +4,36 @@ const { Schema } = mongoose;
 
 const HistorySchema = new Schema({
   userId: { type: String, required: true },
-  history: [
-    {
-      date: {
-        type: Date,
-        default: Date.now,
-      },
-      from: {
-        type: String,
-      },
-      to: {
-        type: String,
-      },
-      peeps: {
-        type: String,
-        default: 1,
-      },
-      driver_details: {
-        type: Schema.Types.ObjectId,
-        ref: "Driver",
-      },
-    },
-  ],
+  date: {
+    type: Date,
+    default: Date.now,
+  },
+  driver_details: {
+    type: Schema.Types.ObjectId,
+    ref: "Driver",
+  },
+  from: {
+    type: String,
+  },
+  to: {
+    type: String,
+  },
+  peeps: {
+    type: String,
+    default: 1,
+  },
+  distance: {
+    type: Number,
+  },
+  charge: {
+    type: Number,
+  },
+  arrival: {
+    type: Number,
+  },
+  otp: {
+    type: String,
+  },
 });
 
 const History = mongoose.model("History", HistorySchema);

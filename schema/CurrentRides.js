@@ -31,9 +31,6 @@ const CurrentRides = new Schema({
   arrival: {
     type: Number,
   },
-  driver_details: {
-    type: String,
-  },
   otp: {
     type: String,
   },
