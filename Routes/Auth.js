@@ -5,6 +5,8 @@ const nodemailer = require("nodemailer");
 const User = require("../schema/UserSchema");
 const History = require("../schema/History");
 const { createClient } = require("redis");
+const bcrypt = require("bcrypt");
+const jwt = require('jsonwebtoken');
 
 //connecting to local redis for now
 const client = createClient({
@@ -52,10 +54,9 @@ const sendVerificationEmail = (email, verificationCode) => {
 };
 
 AuthRoute.post("/signup", async (req, res) => {
-  const { username, email, degree, branch, enrollment, phone, year, otp } =
-    req.body;
+  const { username, email, degree, branch, enrollment, phone, year, otp, password } = req.body;
   let verificationOTP;
-  // try {
+  
   if (client.isOpen) {
     verificationOTP = await client.get(`${email}`);
 
@@ -71,62 +72,87 @@ AuthRoute.post("/signup", async (req, res) => {
             year,
             branch,
             degree,
+            password
           });
 
           await History.create({
-            history: [],
             userId: result._id,
           });
 
           res.send(result);
         } catch (error) {
           console.log("error", error);
+          res.status(500).send("Internal Server Error");
         }
-        await client.disconnect();
       } else {
-        res.sendStatus(400); // either pass!=cpass or user already exist
+        res.status(400).send("User already exists");
       }
     } else {
-      res.send("wrong otp").status(404);
+      res.status(404).send("Wrong OTP");
     }
   } else {
-    res.send("Client Disconnected").status(401);
+    res.status(401).send("Client Disconnected");
   }
+});
 
-  // await client.disconnect();
-}); //ok
 
-AuthRoute.post("/login", async (req, res) => {
-  const { email, otp } = req.body;
+// AuthRoute.post("/login", async (req, res) => {
+//   const { email, otp, password } = req.body;
+//   let verificationOTP;
 
-  let verificationOTP;
+//   try {
+//     if (client.isOpen) {
+//       verificationOTP = await client.get(`${email}`);
+
+//       if (parseInt(otp) === parseInt(verificationOTP)) {
+//         try {
+//           const user = await User.findOne({ email });
+//           if (!user) {
+//             res.status(401).send("User not found");
+//           } else {
+//             const isMatch = await bcrypt.compare(password, user.password);
+//             if (isMatch) {
+//               res.status(200).send(user);
+//             } else {
+//               res.status(401).send("Incorrect password");
+//             }
+//           }
+//         } catch (error) {
+//           console.log("error: ", error);
+//           res.status(500).send("Internal Server Error");
+//         }
+//       } else {
+//         res.status(401).send("Wrong OTP");
+//       }
+//     } else {
+//       res.status(401).send("Client Disconnected");
+//     }
+//   } catch (err) {
+//     console.log(err);
+//     res.status(500).send("Internal Server Error");
+//   }
+// });
+AuthRoute.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
   try {
-    if (client.isOpen) {
-      verificationOTP = await client.get(`${email}`);
-
-      if (parseInt(otp) === parseInt(verificationOTP)) {
-        try {
-          const user = await User.findOne({ email });
-          if (!user) {
-            res.send([]).status(401);
-          } else {
-            res.send(user).status(200);
-            await client.disconnect();
-          }
-        } catch (error) {
-          console.log("error: ", error);
-        }
-      } else {
-        res.send("wrong otp").status(401);
-      }
-    } else {
-      res.send("Client Disconnected").status(401);
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(401).send('User not found');
     }
-  } catch (err) {
-    console.log(err);
+    const JWT_SECRET = process.env.SECRET;
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (isMatch) {
+      const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '1h' });
+      return res.status(200).send({ token, user });
+    } else {
+      return res.status(401).send('Incorrect password');
+    }
+  } catch (error) {
+    console.log('error: ', error);
+    return res.status(500).send('Internal Server Error');
   }
-  // await client.disconnect();
-}); //ok
+});
 
 AuthRoute.post("/verify-email", async (req, res) => {
   const { email } = req.body;
