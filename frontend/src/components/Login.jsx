@@ -22,10 +22,12 @@ const Login = () => {
       message.success("Login Sucessfully!");
       const { data } = response;
       localStorage.setItem("token", data.token);
+      localStorage.setItem("id", data.user._id);
       navigate("/home");
       // Redirect to another page or update the state to show the logged-in view
     } catch (err) {
       console.log(err);
+      message.warning("Invalid email or password");
       setError("Invalid email or password");
     }
   };

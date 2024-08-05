@@ -75,9 +75,9 @@ AuthRoute.post("/signup", async (req, res) => {
             password
           });
 
-          await History.create({
-            userId: result._id,
-          });
+          // await History.create({
+          //   userId: result._id,
+          // });
 
           res.send(result);
         } catch (error) {

@@ -4,7 +4,7 @@ const { Schema } = mongoose;
 
 const taxiLocationSchema = new mongoose.Schema({
   ERickId: { type: String, required: true }, //_id of driverSchema
-  loc: { type: Number, required: true },
+  loc: { type: Number },
   timestamp: { type: Date, default: Date.now },
   running: { type: Boolean, required: true, default: true },
 });

@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const DriverRoute = express.Router();
 const Driver = require("../schema/DriverSchema");
-
+const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const TaxiLocation = require("../schema/TaxiLocation");
 // Other required imports
@@ -19,14 +19,14 @@ DriverRoute.post("/signup", async (req, res) => {
       "phoneNumber",
       "password",
     ];
-    for (const field of requiredFields) {
-      if (!req.body[field]) {
-        return res.status(400).json({
-          success: false,
-          message: `${field} is required.`,
-        });
-      }
-    }
+    // for (const field of requiredFields) {
+    //   if (!req.body[field]) {
+    //     return res.status(400).json({
+    //       success: false,
+    //       message: `${field} is required.`,
+    //     });
+    //   }
+    // }
 
     const isDriverExist = await Driver.findOne({
       phoneNumber: req.body.phoneNumber,
@@ -55,7 +55,12 @@ DriverRoute.post("/signup", async (req, res) => {
 
     // Save the driver to the database
     await newDriver.save();
-
+    const taxiloc = {
+      ERickId: newDriver._id,
+      running: false,
+    };
+    const newLoc = new TaxiLocation(taxiloc);
+    await newLoc.save();
     // Return success response
     res.status(201).json({
       success: true,
@@ -95,19 +100,21 @@ DriverRoute.post("/login", async (req, res) => {
         message: "Invalid password.",
       });
     }
+    const JWT_SECRET = process.env.SECRET;
+    // Password is valid, generate JWT token
+    const token = jwt.sign(
+      {
+        driverId: driver._id,
+      },
+      JWT_SECRET
+    );
 
-    // Password is valid, return success response
+    // Return success response with token and driver info
     res.status(200).json({
       success: true,
       message: "Login successful.",
-      driver: {
-        name: driver.name,
-        ERickNumber: driver.ERickNumber,
-        vehicleRegistrationNumber: driver.vehicleRegistrationNumber,
-        rating: driver.rating,
-        numberOfTrips: driver.numberOfTrips,
-        phoneNumber: driver.phoneNumber,
-      },
+      token, // Include the token in the response
+      driver,
     });
   } catch (error) {
     // Handle errors
@@ -131,19 +138,43 @@ DriverRoute.get("/allDrivers", async (req, res) => {
     console.log(error);
   }
 });
+DriverRoute.post("/is_running", async (req, res) => {
+  try {
+    const { ERickId } = req.body;
 
+    const taxi = await TaxiLocation.findOne({ ERickId });
+
+    if (!taxi) {
+      return res.status(404).json({ response: "The taxi does not exist." });
+    }
+    // Respond with success
+    return res.status(200).json({ response: taxi });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ response: "An error occurred while updating taxi status.", error: error.message });
+  }
+});
 DriverRoute.post("/running", async (req, res) => {
   try {
-    const { ERickNumber, run } = req.body;
-    const Taxi = await TaxiLocation.findOne({ ERickNumber: ERickNumber });
-    if (Taxi) {
-      Taxi.running = run;
-      return res.status(200);
-    } else {
-      return res.send({ response: "The taxiNumber not exits" });
+    const { ERickId, run } = req.body;
+
+    const taxi = await TaxiLocation.findOne({ ERickId });
+
+    if (!taxi) {
+      return res.status(404).json({ response: "The taxi does not exist." });
     }
+
+    // Update the running status
+    await TaxiLocation.updateOne(
+      { ERickId },
+      { running: run }
+    );
+
+    // Respond with success
+    return res.status(200).json({ response: "Taxi status updated successfully." });
   } catch (error) {
-    console.log(error);
+    console.error(error);
+    return res.status(500).json({ response: "An error occurred while updating taxi status.", error: error.message });
   }
 });
 

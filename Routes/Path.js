@@ -9,9 +9,9 @@ const TaxiLocation = require("../schema/TaxiLocation");
 const pendingRides = require("../schema/PendingRides");
 
 //pending rides
-PathRoute.get("pending", async (req, res) => {
+PathRoute.get("/pending", async (req, res) => {
   try {
-    let pend = await pendingRides.find();
+    let pend = await pendingRides.find().populate("driver_details");
     if (pend) {
       return res.json(pend);
     } else {
@@ -22,7 +22,7 @@ PathRoute.get("pending", async (req, res) => {
   }
 });
 //create pending
-PathRoute.post("pending", async (req, res) => {
+PathRoute.post("/pending", async (req, res) => {
   try {
     const { from, to, userId } = await req.body;
     const secret = speakeasy.generateSecret({ length: 20 });
@@ -161,7 +161,7 @@ PathRoute.post("pending", async (req, res) => {
           continue;
         } else if (vis[it] == 0) {
           vis[it] = 1;
-          if (pend[it].length == 0 && curr[it].length == 0) {
+          if (pend[it]?.length == 0 && curr[it]?.length == 0) {
             let tempp = dij(loc[it], src, g, N);
             if (ans.value > tempp) {
               ans.value = tempp;
@@ -493,59 +493,80 @@ PathRoute.post("pending", async (req, res) => {
 
     let src;
     let dest;
-    src = 34;
-    dest = 65;
+    src = from;
+    dest = to;
     //   src = parseInt(prompt("Enter source: "));
     //   dest = parseInt(prompt("Enter destination: "));
     // let curr = new Array(4);
     // let runn = new Array(4);
     // let pend = new Array(4);
-    let curr = await currentRides.find();
-    let pend = await pendingRides.find();
+    let curr = await currentRides.find().populate("driver_details");;
+    let pend = await pendingRides.find().populate("driver_details");;
     let drivers = await TaxiLocation.find();
-    let currrides = curr.map(async (el) => {
+    let currrides = [];
+    let pendrides = [];
+    let rid_array = {};
+    let runn = [];
+    let b = 0;
+    let rid_loc = [];
+    drivers.map((el) => {
+      if (el?.running) {
+        currrides.push([]);
+        pendrides.push([]);
+        rid_array[el?.ERickId] = b;
+        rid_loc.push(el?.loc);
+        runn.push(b);
+        b++;
+      }
+    });
+    curr.map(async (el) => {
       let a = [];
       a.push(el?.from);
       a.push(el?.to);
-      return a;
+      currrides[rid_array[el?.driver_details?._id]].push(a);
     });
     curr = currrides;
-    let pendrides = pend.map((el) => {
+    console.log("curr ", curr);
+
+    pend.map((el) => {
       let a = [];
       a.push(el?.from);
       a.push(el?.to);
-      return a;
+      pendrides[rid_array[el?.driver_details?._id]].push(a);
     });
     pend = pendrides;
-    let rid_array = [];
-    let b = -1;
-    let runn = drivers.map((el) => {
-      rid_array.push(el?.ERickId);
-      b++;
-      return b;
-    });
-
+    console.log("pend ", pend);
+    // console.log("drivers ", drivers);
+    console.log("runn ", runn);
+    if (runn.length == 0) {
+      res.status(201).send({ response: "no taxi is running now" });
+    }
     // let loc = new Array(4);
     let vis = new Array(N).fill(0);
 
     //   for (let i = 0; i < 4; i++) {
     //       loc[i] = parseInt(prompt("Enter loc[" + i + "]: "));
     //   }
-    let loc = drivers.map((el) => {
-      return el?.loc;
-    });
+    console.log("loc ", rid_loc);
     // loc[0] = 21;
     // loc[1] = 34;
     // loc[2] = 36;
     // loc[3] = 51;
-    solve(src, dest, g, curr, runn, pend, loc, vis);
-    id = rid_array[ab.value];
-    const driver_details = await Driver.findById(id).populate();
+    solve(src, dest, g, curr, runn, pend, rid_loc, vis);
+    let id = null;
+    for (let key in rid_array) {
+      if (rid_array[key] === ab?.value) {
+        id = key;
+        break;
+      }
+    }
+    // const driver_details = await Driver.findById(id).populate();
     const response = {
       userId,
       charge: 111,
       arrival: 2,
-      driver_details: driver_details,
+      distance: 1,
+      driver_details: id,
       otp: code,
       from,
       to,
@@ -554,11 +575,16 @@ PathRoute.post("pending", async (req, res) => {
     try {
       if (code) {
         const ride = await pendingRides.create(response);
-        ride.save();
-        res.send(ride);
+
+        // Populate the 'Driver' field using a separate query
+        const populatedRide = await pendingRides
+          .findById(ride._id)
+          .populate("driver_details");
+        await ride.save();
+        res.send(populatedRide);
       }
     } catch (error) {
-      console.lof(error);
+      console.log(error);
     }
   } catch (error) {
     console.log(error);
@@ -568,7 +594,7 @@ PathRoute.post("pending", async (req, res) => {
 //current rides
 PathRoute.get("/current", async (req, res) => {
   try {
-    let curr = await currentRides.find();
+    let curr = await currentRides.find().populate("driver_details");
     if (curr) {
       return res.json(curr);
     } else {
@@ -580,42 +606,87 @@ PathRoute.get("/current", async (req, res) => {
 });
 PathRoute.post("/current", async (req, res) => {
   try {
-    const { pendingId, otp } = await req.body;
-    //algo part
-    // const Taxis = TaxiLocation.find();
+    const { pendingId, otp } = req.body;
+
+    if (!pendingId || !otp) {
+      return res.status(400).send({ response: "pendingId and otp are required" });
+    }
+
     const ride = await pendingRides.findById(pendingId);
 
-    try {
-      if (ride && otp === ride?.otp) {
-        const ride = await currentRides.create(ride);
-        ride.save();
-        res.send(ride);
-      }
-    } catch (error) {
-      console.lof(error);
+    if (!ride) {
+      return res.status(404).send({ response: "Ride not found" });
+    }
+
+    if (otp === ride.otp) {
+      const response = {
+        userId: ride.userId,
+        charge: ride.charge,
+        arrival: ride.arrival,
+        driver_details: ride.driver_details,
+        otp: otp,
+        from: ride.from,
+        to: ride.to,
+        date: new Date(),
+      };
+
+      // Add to current rides
+      const curRide = await currentRides.create(response);
+      const populatedRide = await currentRides
+        .findById(curRide._id)
+        .populate("driver_details");
+
+      // Save populatedRide
+      await populatedRide.save();
+
+      // Delete from pending rides
+      await pendingRides.findByIdAndDelete(pendingId);
+
+      res.status(200).send(populatedRide);
+    } else {
+      res.status(400).send({ response: "Wrong OTP" });
     }
   } catch (error) {
-    console.log(error);
-    res.sendStatus(400);
+    console.error("Error processing the ride:", error);
+    res.status(500).send({ response: "An error occurred while processing the ride" });
   }
 });
 
 //driver complete
 PathRoute.post("/complete", async (req, res) => {
-  const { currentId } = await req.body;
+  const { currentId } = req.body;
+  if (!currentId) {
+    return res.status(400).send({ response: "currentId is required" });
+  }
+
   try {
-    if (await currentRides.findById(currentId)) {
-      const ride = await currentRides.findById(currentId);
-      if (ride) {
-        await currentRides.findByIdAndDelete(Id);
-        await History.create(ride);
-        res.sendStatus(200);
-      }
+    const ride = await currentRides.findById(currentId);
+    if (ride) {
+      const response = {
+        userId: ride.userId,
+        charge: ride.charge,
+        arrival: ride.arrival,
+        driver_details: ride.driver_details,
+        otp: ride.otp,
+        from: ride.from,
+        to: ride.to,
+        date: new Date(),
+      };
+
+      const curHis = await History.create(response);
+      const populatedRide = await History.findById(curHis._id).populate("driver_details");
+
+      // Deletion from current rides
+      await currentRides.findByIdAndDelete(currentId);
+
+      // Sending response
+      res.status(200).send(populatedRide);
     } else {
-      res.send("not found");
+      return res.status(404).send({ response: "Ride not found" });
     }
   } catch (error) {
-    console.log(error);
+    console.error("Error completing the ride:", error);
+    return res.status(500).send({ response: "An error occurred" });
   }
 });
 

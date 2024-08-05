@@ -1,5 +1,5 @@
 import { message, Spin } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import img from "../assets/loc.png";
 import img1 from "../assets/loc1.svg";
@@ -12,15 +12,19 @@ import { BsPersonCircle } from "react-icons/bs";
 import cancel from "../assets/cancel.svg";
 import call from "../assets/call.svg";
 import message_img from "../assets/message.svg";
+import axios from "axios";
+
 const dummyData = [
   {
     id: 1,
+    loc: 74,
     name: "LHC GB",
     distance: "1.2km",
     address: "2972 Westheimer Rd. Santa Ana, Illinois 85486",
   },
   {
     id: 2,
+    loc: 16,
     name: "SAC",
     distance: "1.1km",
     address: "2972 Westheimer Rd. Santa Ana, Illinois 85486",
@@ -28,19 +32,53 @@ const dummyData = [
 ];
 
 function Home() {
-  const navigate = useNavigate();
-  const handleLogOut = () => {
-    localStorage.removeItem("token");
-    message.success("Log Out Successfully!");
-    navigate("/");
-  };
-
+  const [loader, setLoader] = useState(false);
+  const [driver, setDriver] = useState(false);
+  const [ride_details, setRide_details] = useState({
+    driver_details: {},
+    otp: "",
+    charges: "",
+    dis: "",
+    arrival: "",
+  });
   const [Charges, setCharges] = useState(10);
   const [full, setFull] = useState(false);
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
   const [filteredData, setFilteredData] = useState([]);
   const [searchType, setSearchType] = useState("");
+  const navigate = useNavigate();
+
+  const handleLogOut = () => {
+    localStorage.removeItem("token");
+    message.success("Log Out Successfully!");
+    navigate("/");
+  };
+
+  useEffect(() => {
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("dropoff", dropoff);
+    localStorage.setItem("filteredData", JSON.stringify(filteredData));
+    localStorage.setItem("rideDetails", JSON.stringify(ride_details));
+    localStorage.setItem("driver", driver);
+    localStorage.setItem("full", full);
+  }, [pickup, dropoff, filteredData, ride_details, driver]);
+
+  useEffect(() => {
+    const storedPickup = localStorage.getItem("pickup");
+    const storedDropoff = localStorage.getItem("dropoff");
+    const storedFilteredData = localStorage.getItem("filteredData");
+    const storedRideDetails = localStorage.getItem("rideDetails");
+    const storedDriver = localStorage.getItem("driver");
+    const storedFull = localStorage.getItem("full");
+
+    if (storedPickup) setPickup(storedPickup);
+    if (storedDropoff) setDropoff(storedDropoff);
+    if (storedFilteredData) setFilteredData(JSON.parse(storedFilteredData));
+    if (storedRideDetails) setRide_details(JSON.parse(storedRideDetails));
+    if (storedDriver) setDriver(storedDriver);
+    if (storedFull) setFull(storedFull);
+  }, []);
 
   const handleSearch = (e, type) => {
     const value = e.target.value;
@@ -69,10 +107,51 @@ function Home() {
     }
     setFilteredData([]);
   };
-  const [loader, setLoader] = useState(false);
-  const [driver, setDriver] = useState(true);
+
+  const handleBookRide = async () => {
+    setLoader(true);
+    const selectedPickup = dummyData.find((item) => item.name === pickup);
+    const selectedDropoff = dummyData.find((item) => item.name === dropoff);
+
+    if (!selectedPickup || !selectedDropoff) {
+      message.error("Please select valid pickup and dropoff locations");
+      setLoader(false);
+      return;
+    }
+    const data = {
+      from: selectedPickup.loc,
+      to: selectedDropoff.loc,
+      userId: localStorage.getItem("id"),
+    };
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5001/path/pending",
+        data
+      );
+      if (response) {
+        setRide_details({
+          driver_details: response?.data?.driver_details,
+          otp: response?.data?.otp,
+          charges: response?.data?.charge,
+          dis: response?.data?.distance,
+          arrival: response?.data?.arrival,
+        });
+        message.success("Ride booked successfully!");
+        setDriver(true);
+      } else {
+        message.error("Failed to book ride");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      message.error("An error occurred while booking the ride");
+    } finally {
+      setLoader(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col items-center h-lvh w-full">
+    <div className="flex flex-col items-center h-lvh w-full pb-4">
       <button onClick={handleLogOut} className="bg-black text-white p-2">
         LogOut
       </button>
@@ -200,7 +279,7 @@ function Home() {
                 </div>
                 <div
                   className="w-5/6 bg-purple-600 text-white text-center text-xl p-4 m-auto rounded-md"
-                  onClick={() => setLoader(true)}
+                  onClick={handleBookRide}
                 >
                   Book A Ride
                 </div>
@@ -221,30 +300,43 @@ function Home() {
                   <div className="flex flex-col items-center">
                     {" "}
                     <span className="text-gray-500">Distance</span>
-                    <span>1.1km</span>
+                    <span>{ride_details?.dis} km</span>
                   </div>
                   <div className="flex flex-col items-center">
                     {" "}
                     <span className="text-gray-500">Total Charge</span>
-                    <span>Rs. 10</span>
+                    <span>{ride_details?.charges} Rs/-</span>
                   </div>
                   <div className="flex flex-col items-center">
                     {" "}
                     <span className="text-gray-500">Arrival</span>
-                    <span>in 2 min</span>
+                    <span>{ride_details?.arrival} minutes</span>
                   </div>
                 </div>
                 <div className="h-1/3 flex items-center justify-between mb-2  border-t-2 ">
                   <div className="flex items-center gap-2">
                     <BsPersonCircle size={60} />
                     <div className="flex flex-col gap-1">
-                      <span className="text-lg">Driver</span>
-                      <span className="text-xs text-gray-500">Uk-134678</span>
+                      <span className="text-lg">
+                        Driver: {ride_details?.driver_details?.name}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        Uk-
+                        {
+                          ride_details?.driver_details
+                            ?.vehicleRegistrationNumber
+                        }
+                      </span>
+                      <span className="text-xs text-white bg-black p-1 text-center rounded-md">
+                        OTP : {ride_details?.otp}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <FaStar color="gold" />
-                    <span className="text-xs">4.8</span>
+                    <span className="text-xs">
+                      {ride_details?.driver_details?.rating}
+                    </span>
                   </div>
                 </div>
                 <div className="h-1/3 flex items-center justify-between px-5">

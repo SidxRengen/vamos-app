@@ -1,12 +1,12 @@
 require("dotenv").config();
 const express = require("express");
-const app = express();
 const cors = require("cors");
-const socketIo = require("socket.io");
-const io = socketIo();
 const helmet = require("helmet");
 // const cookieParser = require('cookie-parser')
 // const session = require('express-session')
+const http = require("http");
+const socketIo = require("socket.io");
+// const WebSocket = require("ws");
 const mongoose = require("mongoose");
 const FromToRoute = require("./Routes/FromTo");
 const TaxiLocation = require("./schema/TaxiLocation");
@@ -23,6 +23,9 @@ mongoose
 const AuthRoute = require("./Routes/Auth");
 const DriverRoute = require("./Routes/Driver");
 const PathRoute = require("./Routes/Path");
+const currentRides = require("./schema/CurrentRides");
+const Driver = require("./schema/DriverSchema");
+const pendingRides = require("./schema/PendingRides");
 
 // app.use(cookieParser());
 // app.use(session({
@@ -32,20 +35,47 @@ const PathRoute = require("./Routes/Path");
 // }))
 
 // Disconnect event;
+const app = express();
 
 app.use(helmet());
 app.use(express.json());
-// app.use(cors({
-//     origin: `${process.env.FRONTEND_PORT}`,
-//     credentials: true
-// }))
 app.use(cors());
+// app.use(
+//   cors({
+//     origin: `${process.env.FRONTEND_PORT}`,
+//     credentials: true,
+//   })
+// );
+// Configure CORS
+const PORT = process.env.BACKEND_PORT || 5001;
+const FRONTEND_URL = process.env.FRONTEND_PORT || "http://localhost:5173";
+
+app.use(
+  cors({
+    origin: FRONTEND_URL,
+    methods: ["GET", "POST"],
+    credentials: true,
+  })
+);
+
+const server = http.createServer(app);
+
+const io = socketIo(server, {
+  path: "/driver/socket.io",
+  cors: {
+    origin: FRONTEND_URL,
+    methods: ["GET", "POST"],
+    credentials: true,
+  },
+});
+
 io.on("connection", (socket) => {
   console.log("New taxi connected");
 
   // Listen for location updates from taxi
-  socket.on("locationUpdate", (data) => {
-    // console.log("Taxi location update received:", data);
+  socket.on("data", async (data) => {
+    // console.log(data);
+    console.log("Taxi location update received:", data);
 
     // Save taxi location to database
     let lat = [
@@ -84,8 +114,8 @@ io.on("connection", (socket) => {
       77.89476373, 77.89504856, 77.89433301, 77.8941002, 77.8954741,
       77.89333692, 77.89380469,
     ];
-    let aoto_lat = data.latitude;
-    let aoto_log = data.longitude;
+    let auto_lat = data.latitude;
+    let auto_log = data.longitude;
     const toRadians = (degree) => {
       let one_deg = Math.PI / 180;
       return one_deg * degree;
@@ -108,30 +138,31 @@ io.on("connection", (socket) => {
     let final = 100000000;
     let ind = -1;
     for (let i = 0; i < lat.length; i++) {
-      let ans = distance(lat[i], log[i], aoto_lat, aoto_log);
+      let ans = distance(lat[i], log[i], auto_lat, auto_log);
       if (final > ans) {
         final = ans;
         ind = i;
       }
     }
-    const taxi = TaxiLocation.findOne({ ERickId: data.ERickId });
-    if (!taxi) {
-      const taxiLocation = new TaxiLocation({
-        ERickId: data.ERickId,
-        loc: ind,
-        running: true,
-      });
-      taxiLocation
-        .save()
-        .then(() => console.log("Taxi location saved to database"))
-        .catch((err) =>
-          console.error("Error saving taxi location to database", err)
+    try {
+      const taxi = await TaxiLocation.findOne({ ERickId: data.ERickId });
+      console.log("taxi.running : ", taxi?.running);
+      if (taxi.running) {
+        const updateResult = await TaxiLocation.findOneAndUpdate(
+          { ERickId: data.ERickId },
+          { loc: ind },
+          { new: true, upsert: true }
         );
-    } else {
-      TaxiLocation.findOneAndUpdate(
-        { ERickId: data.ERickId },
-        { loc: ind, running: true }
-      );
+        console.log("Taxi location updated:", updateResult);
+        const rides = await currentRides.find().populate("driver_details");
+        io.emit("current_rides", rides);
+        const rides1 = await pendingRides.find().populate("driver_details");
+        io.emit("pending_rides", rides1);
+      } else {
+        console.log("taxi is not running!");
+      }
+    } catch (err) {
+      console.error("Error updating taxi location:", err);
     }
   });
 });
@@ -144,9 +175,11 @@ app.use("/path", PathRoute);
 app.get("/", (req, res) => {
   res.send({ home: "True" }).status(200);
 });
-
-app.listen(process.env.BACKEND_PORT, () => {
-  console.log(`listening!`);
+server.listen(PORT, () => {
+  console.log(`WebSocket server running on ws://localhost:${PORT}/socket.io`);
 });
+// app.listen(process.env.BACKEND_PORT, () => {
+//   console.log(`listening!`);
+// });
 
 module.exports = app;

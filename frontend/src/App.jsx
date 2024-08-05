@@ -5,6 +5,9 @@ import VerifyOtp from "./components/VerifyOtp";
 import Register from "./components/Register";
 import Payment from "./components/Payment";
 import Home from "./components/Home";
+import Driver from "./components/Driver";
+import DriverLogin from "./components/DriverLogin";
+import DriverHome from "./components/DriverHome";
 
 function App() {
   return (
@@ -16,6 +19,9 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/driver/signup" element={<Driver />} />
+          <Route path="/driver" element={<DriverLogin />} />
+          <Route path="/driver/home" element={<DriverHome />} />
         </Routes>
       </BrowserRouter>
     </>
