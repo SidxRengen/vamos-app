@@ -625,7 +625,6 @@ PathRoute.post("/pending", async (req, res) => {
     });
     curr = currrides;
     console.log("curr ", curr);
-
     pend.map((el) => {
       let a = [];
       a.push(el?.from);
