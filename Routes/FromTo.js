@@ -4,7 +4,7 @@ const FromToRoute = express.Router();
 const History = require("../schema/History");
 
 FromToRoute.post("/", async (req, res) => {
-  const { from, to, userId, peeps } = req.body;
+  const { from, to, userId } = req.body;
   try {
     const userHistory = await History.findOne({ userId });
     console.log(userHistory);
@@ -15,6 +15,15 @@ FromToRoute.post("/", async (req, res) => {
     };
     userHistory.history.push(history);
     userHistory.save();
+    res.send(userHistory);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(400);
+  }
+});
+FromToRoute.get("/", async (req, res) => {
+  try {
+    const userHistory = await History.find();
     res.send(userHistory);
   } catch (err) {
     console.log(err);
