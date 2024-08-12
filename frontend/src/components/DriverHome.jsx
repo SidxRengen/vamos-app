@@ -135,7 +135,7 @@ function DriverHome() {
           message.warning("Wrong OTP!");
         }
       } catch (error) {
-        message.warning(error.response.data.response)
+        message.warning(error.response.data.response);
         console.log(error.response.data.response);
       }
     }
@@ -154,9 +154,9 @@ function DriverHome() {
     }
   };
   return (
-    <div className="flex flex-col w-full items-center ">
+    <div className="flex flex-col h-lvh w-full items-center ">
       {" "}
-      <div className="h-1/6 flex flex-col w-full">
+      <div className="py-2 flex flex-col w-full">
         <div className="flex items-center justify-around">
           <div>
             <Switch value={loc} onChange={onChange} />
@@ -168,30 +168,8 @@ function DriverHome() {
             LogOut
           </button>
         </div>
-        <div className="h-10 w-full border-2 flex ">
-          <div
-            onClick={() => setCurrent(!current)}
-            className={
-              current
-                ? "h-full w-1/2 flex items-center justify-center border-r-2 text-lg text-gray-500"
-                : "h-full w-1/2 flex items-center justify-center bg-black text-white border-r-2 text-lg"
-            }
-          >
-            Pending Rides
-          </div>
-          <div
-            onClick={() => setCurrent(!current)}
-            className={
-              current
-                ? "h-full w-1/2 flex items-center justify-center bg-black text-white text-lg"
-                : "h-full w-1/2 flex items-center justify-center text-lg text-gray-500"
-            }
-          >
-            Current Rides
-          </div>
-        </div>
       </div>
-      <div className="h-5/6 overflow-auto flex-col w-full">
+      <div className="h-full flex-col w-full">
         {loading ? (
           <div className="flex pt-10 w-full h-full justify-center items-center">
             {" "}
@@ -199,143 +177,138 @@ function DriverHome() {
           </div>
         ) : (
           <>
-            {current ? (
-              <>
-                {current_rides?.length == 0 || !loc ? (
-                  <>
-                    <h1 className="text-2xl text-center text-gray-500 pt-5">
-                      No Rides Available!
-                    </h1>
-                  </>
-                ) : (
-                  <>
-                    {current_rides
-                      ?.filter((item) => {
-                        return (
-                          item?.driver_details?._id ===
-                          localStorage.getItem("id")
-                        );
-                      })
-                      ?.map((item) => {
-                        return (
-                          <div className=" border-2 w-full flex flex-col p-2 gap-2">
-                            <div>
-                              <span className="text-xl text-gray-500">
-                                User1
+            <div className="h-1/2 flex flex-col overflow-auto border-2">
+              <h1 className="text-center text-2xl font-bold p-2">
+                Current Rides
+              </h1>
+              {current_rides?.length == 0 || !loc ? (
+                <>
+                  <h1 className="text-2xl text-center text-gray-500 pt-5">
+                    No Rides Available!
+                  </h1>
+                </>
+              ) : (
+                <div>
+                  {current_rides
+                    ?.filter((item) => {
+                      return (
+                        item?.driver_details?._id === localStorage.getItem("id")
+                      );
+                    })
+                    ?.map((item) => {
+                      return (
+                        <div className=" border-2 w-full flex flex-col p-2 gap-2">
+                          <div>
+                            <span className="text-xl text-gray-500">User1</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg  text-gray-500">
+                                From:
                               </span>
+                              <span className="border-b-2 text-lg">loc1</span>
                             </div>
-                            <div className="flex justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg  text-gray-500">
-                                  From:
-                                </span>
-                                <span className="border-b-2 text-lg">loc1</span>
-                              </div>
-                              <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
-                                <span className="text-md">2</span> <IoPerson />
+                            <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
+                              <span className="text-md">2</span> <IoPerson />
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg  text-gray-500">
+                                To:
                               </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg  text-gray-500">
-                                  To:
-                                </span>
-                                <span className="border-b-2  text-lg">
-                                  loc2
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex justify-end px-2">
-                              <div
-                                onClick={() => {
-                                  handleSubmit(item._id);
-                                }}
-                                className=" p-2 bg-blue-500 text-white rounded-lg border-2 flex items-center gap-2 shadow-lg "
-                              >
-                                <MdDone size="20" /> Dropped
-                              </div>
+                              <span className="border-b-2  text-lg">loc2</span>
                             </div>
                           </div>
-                        );
-                      })}
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                {pending_rides.length == 0 || !loc? (
-                  <>
-                    <h1 className="text-2xl text-center text-gray-500 pt-5">
-                      No Rides Available!
-                    </h1>
-                  </>
-                ) : (
-                  <>
-                    {pending_rides
-                      ?.filter((item) => {
-                        return (
-                          item?.driver_details?._id ===
-                          localStorage.getItem("id")
-                        );
-                      })
-                      ?.map((item) => {
-                        // console.log(item.driver_details);
-                        return (
-                          <div className=" border-2 w-full flex flex-col p-2 gap-2">
-                            <div>
-                              <span className="text-xl text-gray-500">
-                                User1
+                          <div className="flex justify-end px-2">
+                            <div
+                              onClick={() => {
+                                handleSubmit(item._id);
+                              }}
+                              className=" p-2 bg-blue-500 text-white rounded-lg border-2 flex items-center gap-2 shadow-lg "
+                            >
+                              <MdDone size="20" /> Drop
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+
+            <div className="h-1/2 flex flex-col overflow-auto border-2 ">
+              <h1 className="text-center text-2xl font-bold p-2">
+                Pending Rides
+              </h1>
+
+              {pending_rides.length == 0 || !loc ? (
+                <>
+                  <h1 className="text-2xl text-center text-gray-500 pt-5">
+                    No Rides Available!
+                  </h1>
+                </>
+              ) : (
+                <div>
+                  {pending_rides
+                    ?.filter((item) => {
+                      return (
+                        item?.driver_details?._id === localStorage.getItem("id")
+                      );
+                    })
+                    ?.map((item) => {
+                      // console.log(item.driver_details);
+                      return (
+                        <div className=" border-2 w-full flex flex-col p-2 gap-2">
+                          <div>
+                            <span className="text-xl text-gray-500">User1</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg  text-gray-500">
+                                From:
                               </span>
+                              <span className="border-b-2 text-lg">loc1</span>
                             </div>
-                            <div className="flex justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg  text-gray-500">
-                                  From:
-                                </span>
-                                <span className="border-b-2 text-lg">loc1</span>
-                              </div>
-                              <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
-                                <span className="text-md">2</span> <IoPerson />
+                            <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
+                              <span className="text-md">2</span> <IoPerson />
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg  text-gray-500">
+                                To:
                               </span>
+                              <span className="border-b-2  text-lg">loc2</span>
                             </div>
-                            <div className="flex justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg  text-gray-500">
-                                  To:
-                                </span>
-                                <span className="border-b-2  text-lg">
-                                  loc2
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex justify-between px-2">
+                          </div>
+                          <div className="flex justify-between px-2">
                             <input
-                          value={otpMap[item._id] || ""}
-                          onChange={(e) => {
-                            setOtpMap((prev) => ({
-                              ...prev,
-                              [item._id]: e.target.value,
-                            }));
-                          }}
-                          placeholder="Enter The Code"
-                          className="flex border-4 p-2 rounded-lg"
-                        />
-                              <div
-                                onClick={() => {
-                                  handleCurrent(item._id);
-                                }}
-                                className=" p-2 bg-green-500 text-white rounded-lg border-4 flex items-center gap-2 shadow-xl "
-                              >
-                                <MdDone size="20" /> Pick-Up
-                              </div>
+                              value={otpMap[item._id] || ""}
+                              onChange={(e) => {
+                                setOtpMap((prev) => ({
+                                  ...prev,
+                                  [item._id]: e.target.value,
+                                }));
+                              }}
+                              placeholder="Enter The Code"
+                              className="flex border-4 p-2 rounded-lg"
+                            />
+                            <div
+                              onClick={() => {
+                                handleCurrent(item._id);
+                              }}
+                              className=" p-2 bg-green-500 text-white rounded-lg border-4 flex items-center gap-2 shadow-xl "
+                            >
+                              <MdDone size="20" /> Pick-Up
                             </div>
                           </div>
-                        );
-                      })}
-                  </>
-                )}
-              </>
-            )}
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>

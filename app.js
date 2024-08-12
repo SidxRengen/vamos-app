@@ -26,6 +26,7 @@ const PathRoute = require("./Routes/Path");
 const currentRides = require("./schema/CurrentRides");
 const Driver = require("./schema/DriverSchema");
 const pendingRides = require("./schema/PendingRides");
+const History = require("./schema/History");
 
 // app.use(cookieParser());
 // app.use(session({
@@ -68,7 +69,6 @@ const io = socketIo(server, {
     credentials: true,
   },
 });
-
 io.on("connection", (socket) => {
   console.log("New taxi connected");
 
@@ -150,7 +150,7 @@ io.on("connection", (socket) => {
       if (taxi.running) {
         const updateResult = await TaxiLocation.findOneAndUpdate(
           { ERickId: data.ERickId },
-          { loc: ind },
+          { loc: ind, lat: data?.latitude, long: data?.longitude },
           { new: true, upsert: true }
         );
         console.log("Taxi location updated:", updateResult);
@@ -158,6 +158,8 @@ io.on("connection", (socket) => {
         io.emit("current_rides", rides);
         const rides1 = await pendingRides.find().populate("driver_details");
         io.emit("pending_rides", rides1);
+        const rides2 = await History.find().populate("driver_details");
+        io.emit("history", rides2);
       } else {
         console.log("taxi is not running!");
       }

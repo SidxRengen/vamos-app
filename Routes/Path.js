@@ -31,6 +31,7 @@ PathRoute.post("/pending", async (req, res) => {
       encoding: "base32",
     });
     //algo
+
     class PriorityQueue {
       constructor() {
         this.elements = [];
@@ -59,11 +60,11 @@ PathRoute.post("/pending", async (req, res) => {
     }
 
     const N = 78;
-    let certain_limit = 3;
+    let certain_limit = 200;
     const inf = 1e18;
-    let ab = {
-      value: -1,
-    };
+    var threshold = 0.618;
+    let number = -1;
+    let ans1 = [];
     let ans = {
       value: 1e5,
     };
@@ -153,7 +154,7 @@ PathRoute.post("/pending", async (req, res) => {
       for (let i = 0; i < runn.length; i++) {
         q.push(runn[i]);
       }
-
+      // var ans =1e5;
       while (q.length > 0) {
         let it = q[0];
         q.shift();
@@ -163,10 +164,12 @@ PathRoute.post("/pending", async (req, res) => {
           vis[it] = 1;
           if (pend[it]?.length == 0 && curr[it]?.length == 0) {
             let tempp = dij(loc[it], src, g, N);
-            if (ans.value > tempp) {
-              ans.value = tempp;
-              ab.value = it;
-            }
+            // if (ans.value > tempp) {
+            //   ans.value = tempp;
+            //   ab.value = it;
+            // }
+            var p = [tempp, it];
+            ans1.push(p);
           } else if (pend[it].length + curr[it].length >= 6) {
             continue;
           } else {
@@ -177,27 +180,33 @@ PathRoute.post("/pending", async (req, res) => {
               let s1 = findE(loc[it], src, g, N);
               let dd2 = dij(loc[it], src, g, N);
               if (s1.has(u_des)) {
-                if (ans.value > dd2) {
-                  ans.value = dd2;
-                  ab.value = it;
-                }
+                // if (ans.value > dd2) {
+                //   ans.value = dd2;
+                //   ab.value = it;
+                // }
+                var p1 = [dd2, it];
+                ans1.push(p1);
               } else if (!s1.has(u_des)) {
                 let s2 = findE(loc[it], u_des, g, N);
                 if (s2.has(src)) {
-                  if (ans.value > dd2) {
-                    ans.value = dd2;
-                    ab.value = it;
-                  }
+                  // if (ans.value > dd2) {
+                  //   ans.value = dd2;
+                  //   ab.value = it;
+                  // }
+                  var p2 = [dd2, it];
+                  ans1.push(p2);
                 } else {
                   let dd1 = dij(loc[it], u_des, g, N);
                   let dd3 = dij(src, u_des, g, N);
                   if (dd2 + dd3 - dd1 > certain_limit) {
                     continue;
                   } else {
-                    if (dd2 < ans.value || dd1 + dd3 < ans.value) {
-                      ans.value = dd2;
-                      ab.value = it;
-                    }
+                    // if (dd2 < ans.value || dd1 + dd3 < ans.value) {
+                    //   ans.value = dd2;
+                    //   ab.value = it;
+                    // }
+                    var p3 = [dd1 + dd3, it];
+                    ans1.push(p3);
                   }
                 }
               }
@@ -210,10 +219,11 @@ PathRoute.post("/pending", async (req, res) => {
               let s1 = findE(loc[it], u_src, g, N);
               let tempp = dij(loc[it], src, g, N);
               if (s1.has(src)) {
-                if (ans.value > tempp) {
-                  ans.value = tempp;
-                  ab.value = it;
-                }
+                // if (ans.value > tempp) {
+                //   ans.value = tempp;
+                //   ab.value = it;
+                // }
+                var p4 = [tempp, it];
               } else if (!s1.has(src)) {
                 let primary = dij(loc[it], u_src, g, N);
                 loc[it] = u_src;
@@ -221,30 +231,36 @@ PathRoute.post("/pending", async (req, res) => {
                 let s1 = findE(loc[it], src, g, N);
                 let dd2 = dij(loc[it], src, g, N);
                 if (s1.has(u_des)) {
-                  if (ans.value > dd2 + primary) {
-                    ans.value = dd2 + primary;
-                    ab.value = it;
-                  }
+                  // if (ans.value > dd2 + primary) {
+                  //   ans.value = dd2 + primary;
+                  //   ab.value = it;
+                  // }
+                  var p5 = [primary + dd2, it];
+                  ans1.push(p5);
                 } else if (!s1.has(u_des)) {
                   let s2 = findE(loc[it], u_des, g, N);
                   if (s2.has(src)) {
-                    if (ans.value > dd2 + primary) {
-                      ans.value = dd2 + primary;
-                      ab.value = it;
-                    }
+                    // if (ans.value > dd2 + primary) {
+                    //   ans.value = dd2 + primary;
+                    //   ab.value = it;
+                    // }
+                    var p6 = [primary + dd2, it];
+                    ans1.push(p6);
                   } else {
                     let dd1 = dij(loc[it], u_des, g, N);
                     let dd3 = dij(src, u_des, g, N);
                     if (dd2 + dd3 - dd1 > certain_limit) continue;
                     else {
-                      if (
-                        dd2 + primary < ans.value ||
-                        dd1 + dd3 + primary < ans.value
-                      ) {
-                        ans.value = dd2 + primary;
+                      // if (
+                      //   dd2 + primary < ans.value ||
+                      //   dd1 + dd3 + primary < ans.value
+                      // ) {
+                      //   ans.value = dd2 + primary;
 
-                        ab.value = it;
-                      }
+                      //   ab.value = it;
+                      // }
+                      var p7 = [dd2 + primary, it];
+                      ans1.push(p7);
                     }
                   }
                 }
@@ -253,11 +269,91 @@ PathRoute.post("/pending", async (req, res) => {
           }
         }
       }
-      if (ab.value != -1) {
-        let it = pend[ab.value];
+      if (number != -1) {
+        let it = pend[number];
         it.push([src, dest]);
       }
     }
+
+    function finddest(src, dest, g, curr, pend, loc, n) {
+      let same_dest = false;
+      let nom = -1;
+      let pohoch = 0;
+
+      for (let it of ans1) {
+        let num = it[1];
+        let reach_tm = it[0];
+        if (curr[num].length !== 0) {
+          let t = curr[num];
+          let pp = t[0];
+          let uu_dest = pp[1];
+          if (uu_dest === dest) {
+            same_dest = true;
+            nom = num;
+            pohoch = dij(loc[num], src, g, n);
+          }
+        } else if (curr[num].length === 0 && pend[num].length !== 0) {
+          let t = pend[num];
+          let pp = t[0];
+          let uu_src = pp[0];
+          let uu_dest = pp[1];
+          if (uu_dest === dest) {
+            same_dest = true;
+            nom = num;
+            pohoch = dij(loc[num], uu_src, g, n) + dij(uu_src, uu_dest, g, n);
+          }
+        }
+      }
+
+      for (let it of ans1) {
+        let num = it[1];
+        let reach_tm = it[0];
+        if (curr[num].length !== 0) {
+          let t = curr[num];
+          let pp = t[0];
+          let u_des = pp[1];
+          let nod1 = findE(loc[num], u_des, g, n);
+          let nod2 = findE(loc[num], dest, g, n);
+          let counter = 0;
+          for (let t of nod1) {
+            if (nod2.has(t)) counter++;
+          }
+          if (counter / nod1.size >= threshold) {
+            number = num;
+            break;
+          }
+        } else {
+          if (pend[num].length === 0) {
+            number = num;
+            break;
+          } else {
+            let t = pend[num];
+            let pp = t[0];
+            let u_src = pp[0];
+            let u_dest = pp[1];
+
+            let nod2 = findE(loc[num], u_dest, g, n);
+            let nod3 = findE(loc[num], dest, g, n);
+            let mini1 = 0;
+            for (let it of nod2) {
+              if (nod3.has(it)) mini1++;
+            }
+            if (mini1 / nod2.size >= threshold) {
+              number = num;
+              break;
+            }
+          }
+        }
+      }
+
+      if (nom !== -1) {
+        let first = dij(loc[number], src, g, n);
+        if (Math.abs(pohoch - first) <= 3) {
+          number = nom;
+        }
+      }
+    }
+
     function fill_weight(g, lat, log) {
       for (let i = 0; i < g.length; i++) {
         for (let j = 0; j < g[i].length; j++) {
@@ -267,26 +363,26 @@ PathRoute.post("/pending", async (req, res) => {
       }
     }
 
-    // function fill_weight(src, g, N, lat, log, viss) {
-    //     let q = [];
-    //     q.push(src);
-    //     while (q.length > 0) {
-    //         let it = q[0];
-    //         q.shift();
-    //         for (let i = 0; i < g[it].length; i++) {
-    //             let node = g[it][i][0];
-    //             let wt = g[it][i][1];
-    //             if (viss[node] == 0) {
-    //                 wt = Math.floor(distance(lat[it], log[it], lat[node], log[node]));
-    //                 wt /= 16;
-    //                 wt *= 60;
-    //                 g[it][i][1] = wt;
-    //                 q.push(node);
-    //                 viss[node] = 1;
-    //             }
-    //         }
-    //     }
-    // }
+    function bhar(src, g, N, lat, log, viss) {
+        let q = [];
+        q.push(src);
+        while (q.length > 0) {
+            let it = q[0];
+            q.shift();
+            for (let i = 0; i < g[it].length; i++) {
+                let node = g[it][i][0];
+                let wt = g[it][i][1];
+                if (viss[node] == 0) {
+                    wt = Math.floor(distance(lat[it], log[it], lat[node], log[node]));
+                    wt /= 16;
+                    wt *= 60;
+                    g[it][i][1] = wt;
+                    q.push(node);
+                    viss[node] = 1;
+                }
+            }
+        }
+    }
     let g = new Array(N);
     for (let i = 0; i < N; i++) {
       g[i] = [];
@@ -453,7 +549,7 @@ PathRoute.post("/pending", async (req, res) => {
     g[77].push([60, 1]);
     g[68].push([76, 1]);
     g[76].push([68, 1]);
-    let viss = new Array(N).fill(0);
+    // let viss = new Array(N).fill(0);
     let lat = [
       29.8717137, 29.87145722, 29.87114618, 29.87090678, 29.87067252,
       29.86972005, 29.86839243, 29.86847592, 29.86847592, 29.86670752,
@@ -490,18 +586,20 @@ PathRoute.post("/pending", async (req, res) => {
       77.89476373, 77.89504856, 77.89433301, 77.8941002, 77.8954741,
       77.89333692, 77.89380469,
     ];
-
     let src;
     let dest;
     src = from;
     dest = to;
+    var viss=[];
+   fill_weight(g,lat,log);
+   bhar(src,g,N,lat,log,viss);
     //   src = parseInt(prompt("Enter source: "));
     //   dest = parseInt(prompt("Enter destination: "));
     // let curr = new Array(4);
     // let runn = new Array(4);
     // let pend = new Array(4);
-    let curr = await currentRides.find().populate("driver_details");;
-    let pend = await pendingRides.find().populate("driver_details");;
+    let curr = await currentRides.find().populate("driver_details");
+    let pend = await pendingRides.find().populate("driver_details");
     let drivers = await TaxiLocation.find();
     let currrides = [];
     let pendrides = [];
@@ -552,14 +650,20 @@ PathRoute.post("/pending", async (req, res) => {
     // loc[1] = 34;
     // loc[2] = 36;
     // loc[3] = 51;
+
+    ans1.sort();
     solve(src, dest, g, curr, runn, pend, rid_loc, vis);
+    finddest(src, dest, g, curr, pend, rid_loc, N);
     let id = null;
+
     for (let key in rid_array) {
-      if (rid_array[key] === ab?.value) {
+      if (rid_array[key] === number) {
         id = key;
         break;
       }
     }
+
+    console.log(number);
     // const driver_details = await Driver.findById(id).populate();
     const response = {
       userId,
@@ -609,7 +713,9 @@ PathRoute.post("/current", async (req, res) => {
     const { pendingId, otp } = req.body;
 
     if (!pendingId || !otp) {
-      return res.status(400).send({ response: "pendingId and otp are required" });
+      return res
+        .status(400)
+        .send({ response: "pendingId and otp are required" });
     }
 
     const ride = await pendingRides.findById(pendingId);
@@ -622,6 +728,7 @@ PathRoute.post("/current", async (req, res) => {
       const response = {
         userId: ride.userId,
         charge: ride.charge,
+        pend_id: pendingId,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
         otp: otp,
@@ -648,7 +755,9 @@ PathRoute.post("/current", async (req, res) => {
     }
   } catch (error) {
     console.error("Error processing the ride:", error);
-    res.status(500).send({ response: "An error occurred while processing the ride" });
+    res
+      .status(500)
+      .send({ response: "An error occurred while processing the ride" });
   }
 });
 
@@ -664,6 +773,7 @@ PathRoute.post("/complete", async (req, res) => {
     if (ride) {
       const response = {
         userId: ride.userId,
+        pend_id: ride?.pend_id,
         charge: ride.charge,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
@@ -674,7 +784,9 @@ PathRoute.post("/complete", async (req, res) => {
       };
 
       const curHis = await History.create(response);
-      const populatedRide = await History.findById(curHis._id).populate("driver_details");
+      const populatedRide = await History.findById(curHis._id).populate(
+        "driver_details"
+      );
 
       // Deletion from current rides
       await currentRides.findByIdAndDelete(currentId);

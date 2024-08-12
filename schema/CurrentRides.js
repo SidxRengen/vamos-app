@@ -12,6 +12,9 @@ const CurrentRides = new Schema({
     type: Schema.Types.ObjectId,
     ref: "Driver",
   },
+  pend_id: {
+    type: String,
+  },
   from: {
     type: String,
   },
