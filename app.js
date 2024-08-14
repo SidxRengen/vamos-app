@@ -167,6 +167,8 @@ io.on("connection", (socket) => {
           "userId"
         );
         io.emit("history", rides2);
+        const taxiLoc = await TaxiLocation.find();
+        io.emit("taxi_location", taxiLoc);
       } else {
         console.log("taxi is not running!");
       }

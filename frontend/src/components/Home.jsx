@@ -63,7 +63,7 @@ function Home() {
   //   localStorage.setItem("driver", driver);
   //   localStorage.setItem("full", full);
   // }, [pickup, dropoff, filteredData, ride_details, driver])
-
+  const [taxi_location, setTaxi_location] = useState(null);
   useEffect(() => {
     socket.current = io("http://localhost:5001", {
       path: "/driver/socket.io",
@@ -81,6 +81,14 @@ function Home() {
         setRide_complete(true);
       }
     });
+    socket.current.on("taxi_location", async (rides) => {
+      if(driver){
+         const ride = await rides?.find((item) => {
+          return item?.ERickId === ride_details?.driver_details._id;
+        });
+        setTaxi_location([ride?.lat, ride?.long]);
+      }
+    });
     // const storedPickup = localStorage.getItem("pickup")
     // const storedDropoff = localStorage.getItem("dropoff");
     // const storedFilteredData = localStorage.getItem("filteredData")
@@ -96,7 +104,8 @@ function Home() {
     // if (storedFull) setFull(storedFull);
     return () => {
       socket.current.off("history"); // Detach the listener
-      socket.current.disconnect();   // Disconnect the socket
+      socket.current.off("taxi_location"); // Detach the listener
+      socket.current.disconnect(); // Disconnect the socket
     };
   }, [ride_details]);
 
@@ -270,8 +279,8 @@ function Home() {
                   dis: "",
                   arrival: "",
                 });
-                setDropoff("")
-                setPickup("")
+                setDropoff("");
+                setPickup("");
                 setDriver(false);
               }}
               className="bg-purple-500 text-white text-center p-4 rounded-md"
@@ -290,7 +299,11 @@ function Home() {
           </button>
           {!full && (
             <div className="h-3/5 flex flex-col items-center w-full">
-              <Map dropoff={dropoff} pickup={pickup} />
+              <Map
+                dropoff={dropoff}
+                pickup={pickup}
+                taxi_location={taxi_location}
+              />
             </div>
           )}
           {!loader ? (
