@@ -154,11 +154,18 @@ io.on("connection", (socket) => {
           { new: true, upsert: true }
         );
         console.log("Taxi location updated:", updateResult);
-        const rides = await currentRides.find().populate("driver_details");
+        const rides = await currentRides
+          .find()
+          .populate("driver_details", "userId");
         io.emit("current_rides", rides);
-        const rides1 = await pendingRides.find().populate("driver_details");
+        const rides1 = await pendingRides
+          .find()
+          .populate("driver_details", "userId");
         io.emit("pending_rides", rides1);
-        const rides2 = await History.find().populate("driver_details");
+        const rides2 = await History.find().populate(
+          "driver_details",
+          "userId"
+        );
         io.emit("history", rides2);
       } else {
         console.log("taxi is not running!");

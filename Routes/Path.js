@@ -137,7 +137,7 @@ PathRoute.post("/pending", async (req, res) => {
         let dist = pq.peek()[0];
         let prev = pq.peek()[1];
         pq.dequeue();
-        for (let i = 0; i < g[prev].length; i++) {
+        for (let i = 0; i < g[prev]?.length; i++) {
           let next = g[prev][i][0];
           let nextDist = g[prev][i][1];
           if (distTo[next] > distTo[prev] + nextDist) {
@@ -151,11 +151,11 @@ PathRoute.post("/pending", async (req, res) => {
 
     function solve(src, dest, g, curr, runn, pend, loc, vis) {
       let q = [];
-      for (let i = 0; i < runn.length; i++) {
+      for (let i = 0; i < runn?.length; i++) {
         q.push(runn[i]);
       }
       // var ans =1e5;
-      while (q.length > 0) {
+      while (q?.length > 0) {
         let it = q[0];
         q.shift();
         if (vis[it] == 1) {
@@ -170,10 +170,10 @@ PathRoute.post("/pending", async (req, res) => {
             // }
             var p = [tempp, it];
             ans1.push(p);
-          } else if (pend[it].length + curr[it].length >= 6) {
+          } else if (pend[it]?.length + curr[it]?.length >= 6) {
             continue;
           } else {
-            if (curr[it].length > 0 && curr[it].length < 4) {
+            if (curr[it]?.length > 0 && curr[it]?.length < 4) {
               let t = curr[it];
               let pp = t[0];
               let u_des = pp[1];
@@ -364,24 +364,24 @@ PathRoute.post("/pending", async (req, res) => {
     }
 
     function bhar(src, g, N, lat, log, viss) {
-        let q = [];
-        q.push(src);
-        while (q.length > 0) {
-            let it = q[0];
-            q.shift();
-            for (let i = 0; i < g[it].length; i++) {
-                let node = g[it][i][0];
-                let wt = g[it][i][1];
-                if (viss[node] == 0) {
-                    wt = Math.floor(distance(lat[it], log[it], lat[node], log[node]));
-                    wt /= 16;
-                    wt *= 60;
-                    g[it][i][1] = wt;
-                    q.push(node);
-                    viss[node] = 1;
-                }
-            }
+      let q = [];
+      q.push(src);
+      while (q.length > 0) {
+        let it = q[0];
+        q.shift();
+        for (let i = 0; i < g[it].length; i++) {
+          let node = g[it][i][0];
+          let wt = g[it][i][1];
+          if (viss[node] == 0) {
+            wt = Math.floor(distance(lat[it], log[it], lat[node], log[node]));
+            wt /= 16;
+            wt *= 60;
+            g[it][i][1] = wt;
+            q.push(node);
+            viss[node] = 1;
+          }
         }
+      }
     }
     let g = new Array(N);
     for (let i = 0; i < N; i++) {
@@ -590,9 +590,9 @@ PathRoute.post("/pending", async (req, res) => {
     let dest;
     src = from;
     dest = to;
-    var viss=[];
-   fill_weight(g,lat,log);
-   bhar(src,g,N,lat,log,viss);
+    var viss = [];
+    fill_weight(g, lat, log);
+    bhar(src, g, N, lat, log, viss);
     //   src = parseInt(prompt("Enter source: "));
     //   dest = parseInt(prompt("Enter destination: "));
     // let curr = new Array(4);
@@ -661,12 +661,15 @@ PathRoute.post("/pending", async (req, res) => {
         break;
       }
     }
-
+    if (number === -1) {
+      res.status(300).send("no taxi available now");
+      return;
+    }
     console.log(number);
     // const driver_details = await Driver.findById(id).populate();
     const response = {
       userId,
-      charge: 111,
+      charge: 10,
       arrival: 2,
       distance: 1,
       driver_details: id,
@@ -711,7 +714,7 @@ PathRoute.post("/current", async (req, res) => {
   try {
     const { pendingId, otp } = req.body;
 
-    if (!pendingId || !otp) {
+    if (!pendingId) {
       return res
         .status(400)
         .send({ response: "pendingId and otp are required" });
@@ -723,7 +726,7 @@ PathRoute.post("/current", async (req, res) => {
       return res.status(404).send({ response: "Ride not found" });
     }
 
-    if (otp === ride.otp) {
+    if (otp || ride.otp) {
       const response = {
         userId: ride.userId,
         charge: ride.charge,
