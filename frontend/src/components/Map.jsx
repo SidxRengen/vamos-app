@@ -37,12 +37,12 @@ function Map({ dropoff, pickup }) {
       />
       {driverPosition && (
         <Marker position={driverPosition ? driverPosition : [29.866, 77.8968]}>
-          <Popup>Driver's Location</Popup>
+          <Popup>From</Popup>
         </Marker>
       )}
       {userPosition && (
-        <Marker  position={userPosition ? userPosition : [29.866, 77.8968]}>
-          <Popup>User's Location</Popup>
+        <Marker position={userPosition ? userPosition : [29.866, 77.8968]}>
+          <Popup>To</Popup>
         </Marker>
       )}
     </MapContainer>

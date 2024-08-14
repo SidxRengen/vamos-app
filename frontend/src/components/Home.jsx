@@ -77,7 +77,7 @@ function Home() {
         return item?.pend_id === ride_details?.id;
       });
       console.log(ride);
-      if (ride.length !== 0) {
+      if (ride.length !== 0 && !ride_complete) {
         setRide_complete(true);
       }
     });
@@ -94,10 +94,11 @@ function Home() {
     // if (storedRideDetails) setRide_details(JSON.parse(storedRideDetails));
     // if (storedDriver) setDriver(storedDriver);
     // if (storedFull) setFull(storedFull);
-    // return () => {
-    //   socket.current.disconnect();
-    // };
-  }, []);
+    return () => {
+      socket.current.off("history"); // Detach the listener
+      socket.current.disconnect();   // Disconnect the socket
+    };
+  }, [ride_details]);
 
   const handleSearch = (e, type) => {
     const value = e.target.value;
@@ -152,6 +153,10 @@ function Home() {
         "http://localhost:5001/path/pending",
         data
       );
+      if (response.status === 300) {
+        message.success(response.data);
+        return;
+      }
       if (response) {
         setRide_details({
           id: response?.data?._id,
@@ -167,8 +172,10 @@ function Home() {
         message.error("Failed to book ride");
       }
     } catch (error) {
+      setDriver(false);
+      setLoader(false);
       console.error("Error:", error);
-      message.error("An error occurred while booking the ride");
+      message.info("no taxi available now");
     }
     //  finally {
     //   setLoader(false)
@@ -263,15 +270,17 @@ function Home() {
                   dis: "",
                   arrival: "",
                 });
+                setDropoff("")
+                setPickup("")
                 setDriver(false);
               }}
-              className="bg-purple-500 text-white text-center p-2 rounded-md"
+              className="bg-purple-500 text-white text-center p-4 rounded-md"
             >
               Home
             </div>
-            <div className=" border-purple-500 text-purple-500 border-2 text-center p-2 rounded-md">
+            {/* <div className=" border-purple-500 text-purple-500 border-2 text-center p-2 rounded-md">
               Payment
-            </div>
+            </div> */}
           </div>
         </div>
       ) : (
@@ -477,9 +486,9 @@ function Home() {
                                 ?.vehicleRegistrationNumber
                             }
                           </span>
-                          <span className="text-xs text-white bg-black p-1 text-center rounded-md">
+                          {/* <span className="text-xs text-white bg-black p-1 text-center rounded-md">
                             OTP : {ride_details?.otp}
-                          </span>
+                          </span> */}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -489,11 +498,11 @@ function Home() {
                         </span>
                       </div>
                     </div>
-                    <div className="h-1/3 flex items-center justify-between px-5">
-                      <div className="flex flex-col items-center">
+                    <div className="h-1/3 flex items-center justify-around px-5">
+                      {/* <div className="flex flex-col items-center">
                         <img src={cancel} alt="" />
                         <span>Cancel ride</span>
-                      </div>
+                      </div> */}
                       <div className="flex flex-col items-center">
                         <img src={message_img} alt="" />
                         <span>Message</span>

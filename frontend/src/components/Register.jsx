@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "../styles/Login.css";
 import "../App.css";
 import logo from "../assets/logo.svg";
@@ -20,6 +20,28 @@ const Register = () => {
     password: "",
   });
 
+  const [cooldown, setCooldown] = useState(0);
+  const [timer, setTimer] = useState(0);
+  const navigate = useNavigate();
+  const [tap, setTap] = useState(true);
+  const [otp, setOtp] = useState(true);
+
+  useEffect(() => {
+    let interval;
+    if (cooldown > 0) {
+      setTimer(cooldown);
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+
+    if (cooldown === 0 && interval) {
+      clearInterval(interval);
+    }
+
+    return () => clearInterval(interval);
+  }, [cooldown]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({
@@ -29,57 +51,54 @@ const Register = () => {
   };
 
   const handleSubmit = async (e) => {
-    // e.preventDefault();
     try {
       console.log(formData);
       await axios.post("http://localhost:5001/auth/signup", formData);
       message.success("Signup successful!");
       navigate("/");
-      // Optionally, redirect the user or update the state
     } catch (err) {
       message.error(err);
     }
   };
+
   const sendOTP = async () => {
     try {
       const res = await axios.post("http://localhost:5001/auth/verify-email", {
         email: formData.email,
       });
-      message.success("OTP Send Sucessfully!");
+      message.success("OTP Sent Successfully!");
+      setCooldown(60); // Set the cooldown period to 60 seconds
     } catch (error) {
-      message.error(err);
+      message.error(error.message || "Error sending OTP");
     }
   };
-  const navigate = useNavigate();
-  const [tap, setTap] = useState(true);
-  const [otp, setOtp] = useState(true);
+
   const branches = [
     "Computer Science Engineering",
-    "	Mechanical Engineering",
+    "Mechanical Engineering",
     "Aeronautical Engineering",
-    "Chemical Engineering",
     "Chemical Engineering",
     "Petroleum Engineering",
     "Electrical Engineering",
     "Industrial Engineering",
     "Electronics & Communication Engineering",
     "Civil Engineering",
-    " Automobile Engineering",
+    "Automobile Engineering",
     "Electronics Engineering",
-    " Aerospace Engineering",
-    "	Marine Engineering",
+    "Aerospace Engineering",
+    "Marine Engineering",
   ];
+
   return (
     <div className="login-container flex flex-col">
       <h1>
-        <img src={logo} className="logo" />
+        <img src={logo} className="logo" alt="logo" />
       </h1>
-      <hr className=" border-2  w-2/3" />
-      <div className=" flex flex-col gap-4 w-2/3 ">
+      <hr className="border-2 w-2/3" />
+      <div className="flex flex-col gap-4 w-2/3">
         {otp ? (
           <>
-            {" "}
-            <p className=" font-thin mx-auto">Create New Account</p>
+            <p className="font-thin mx-auto">Create New Account</p>
             {tap ? (
               <>
                 <input
@@ -88,7 +107,7 @@ const Register = () => {
                   placeholder="Username"
                   name="username"
                   value={formData.username}
-                  onChange={(e) => handleChange(e)}
+                  onChange={handleChange}
                   required
                 />
                 <input
@@ -97,7 +116,7 @@ const Register = () => {
                   placeholder="Enrollment Number"
                   name="enrollment"
                   value={formData.enrollment}
-                  onChange={(e) => handleChange(e)}
+                  onChange={handleChange}
                   required
                 />
                 <input
@@ -106,19 +125,17 @@ const Register = () => {
                   placeholder="Phone Number"
                   name="phone"
                   value={formData.phone}
-                  onChange={(e) => handleChange(e)}
+                  onChange={handleChange}
                   required
                 />
                 <div className="flex gap-3 w-full">
                   <div className="flex flex-col w-1/2">
-                    {/* <span className="text-purple-600 font-bold">year</span> */}
                     <select
                       name="year"
                       id="year"
                       required
-                      // value={formData.year}
-                      onChange={(e) => handleChange(e)}
-                      className=" h-10 border-2 font-light"
+                      onChange={handleChange}
+                      className="h-10 border-2 font-light"
                     >
                       <option value="" disabled selected>
                         Year
@@ -130,14 +147,12 @@ const Register = () => {
                     </select>
                   </div>
                   <div className="flex flex-col w-1/2">
-                    {/* <span className="text-purple-600 font-bold">degree</span> */}
                     <select
                       name="degree"
                       id="degree"
-                      // value={formData.degree}
                       required
-                      onChange={(e) => handleChange(e)}
-                      className=" h-10 border-2 font-light"
+                      onChange={handleChange}
+                      className="h-10 border-2 font-light"
                     >
                       <option value="" disabled selected>
                         Degree
@@ -150,43 +165,38 @@ const Register = () => {
                 </div>
                 <select
                   name="branch"
-                  id="degree"
-                  // value={formData.degree}
+                  id="branch"
                   required
-                  onChange={(e) => handleChange(e)}
-                  className=" h-10 border-2 font-light"
+                  onChange={handleChange}
+                  className="h-10 border-2 font-light"
                 >
                   <option value="" disabled selected>
                     Branch
                   </option>
-                  {branches?.map((item, index) => {
-                    return (
-                      <option id={index} value={item}>
-                        {item}
-                      </option>
-                    );
-                  })}
+                  {branches.map((item, index) => (
+                    <option key={index} value={item}>
+                      {item}
+                    </option>
+                  ))}
                 </select>
                 <button
                   onClick={() => {
                     setTap(!tap);
                   }}
-                  // type="submit"
                   className="h-10 text-white bg-black rounded-md"
                 >
-                  continue
+                  Continue
                 </button>
               </>
             ) : (
               <>
-                {" "}
                 <input
                   type="email"
                   name="email"
                   className="h-10 border-2 p-2"
                   placeholder="Email ID"
                   value={formData.email}
-                  onChange={(e) => handleChange(e)}
+                  onChange={handleChange}
                   required
                 />
                 <input
@@ -195,7 +205,7 @@ const Register = () => {
                   className="h-10 border-2 p-2"
                   placeholder="Password"
                   value={formData.password}
-                  onChange={(e) => handleChange(e)}
+                  onChange={handleChange}
                   required
                 />
                 <button
@@ -203,50 +213,41 @@ const Register = () => {
                     setOtp(false);
                     sendOTP();
                   }}
-                  // type="submit"
                   className="h-10 text-white bg-purple-800 rounded-md"
                 >
                   Verify Email
                 </button>
               </>
             )}
-            <hr className=" border-2  w-2/3" />
-            {/* <button
-              type="submit"
-              className="h-10 flex justify-center items-center text-white bg-black rounded-md w-2/3"
-            >
-              <span>continue with </span>{" "}
-              <FaGoogle className="ml-2" color="red" size={20} />
-            </button> */}
-            <p className=" font-light text-sm mx-auto">
+            <hr className="border-2 w-2/3" />
+            <p className="font-light text-sm mx-auto">
               Already have an Account?{" "}
               <span
                 onClick={() => {
                   navigate("/");
                 }}
-                className="text-purple-800"
+                className="text-purple-800 cursor-pointer"
               >
-                log in
+                Log in
               </span>
             </p>
           </>
         ) : (
           <>
-            <p className=" font-light text-sm">
-              OTP has been sent to your Email Id
+            <p className="font-light text-sm">
+              OTP has been sent to your Email ID
             </p>
-            <div className=" flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               <input
                 type="text"
                 name="otp"
                 className="h-10 border-2 p-2"
                 placeholder="Enter OTP"
                 value={formData.otp}
-                onChange={(e) => handleChange(e)}
+                onChange={handleChange}
                 required
               />
               <button
-                // type="submit"
                 onClick={handleSubmit}
                 className="h-10 text-white bg-black rounded-md"
               >
@@ -254,14 +255,18 @@ const Register = () => {
               </button>
             </div>
             <div className="flex justify-between">
-              <p className=" font-light text-sm">Not received OTP yet ?</p>
+              <p className="font-light text-sm">Not received OTP yet?</p>
               <p
-                className=" font-light text-sm text-purple-700"
+                className={`font-light text-sm ${
+                  cooldown > 0 ? "text-gray-500" : "text-purple-700 cursor-pointer"
+                }`}
                 onClick={() => {
-                  sendOTP();
+                  if (cooldown === 0) {
+                    sendOTP();
+                  }
                 }}
               >
-                Resend OTP
+                {cooldown > 0 ? `Resend OTP in ${timer}s` : "Resend OTP"}
               </p>
             </div>
           </>

@@ -11,7 +11,7 @@ function DriverHome() {
   const [current_rides, setCurrent_rides] = useState([]);
   const [pending_rides, setPending_rides] = useState([]);
   const [loc, setLoc] = useState(false);
-  const [otpMap, setOtpMap] = useState({}); // Object to store OTPs per ride
+  const [otpMap, setOtpMap] = useState({}); // Object to store OTPs per rid
   const [loading, setLoading] = useState(false);
   const [current, setCurrent] = useState(false);
   const navigate = useNavigate();
@@ -26,12 +26,12 @@ function DriverHome() {
 
     socket.current.on("current_rides", (rides) => {
       setCurrent_rides(rides);
-      // console.log("Current rides received:", rides);
+      console.log("Current rides received:", rides);
     });
 
     socket.current.on("pending_rides", (rides) => {
       setPending_rides(rides);
-      // console.log("Pending rides received:", rides);
+      console.log("Pending rides received:", rides);
     });
 
     socket.current.on("connect_error", (error) => {
@@ -121,9 +121,9 @@ function DriverHome() {
   };
 
   const handleCurrent = async (e) => {
-    if (otpMap[e]?.length !== 6) {
-      message.warning("Enter OTP of 6 Characters");
-    } else {
+    // if (otpMap[e]?.length !== 6) {
+    //   message.warning("Enter OTP of 6 Characters");
+    // } else {
       try {
         const res = await axios.post("http://localhost:5001/path/current", {
           pendingId: e,
@@ -138,7 +138,7 @@ function DriverHome() {
         message.warning(error.response.data.response);
         console.log(error.response.data.response);
       }
-    }
+    // }
   };
   // console.log(loc);
   const handleSubmit = async (e) => {
@@ -282,8 +282,8 @@ function DriverHome() {
                               <span className="border-b-2  text-lg">loc2</span>
                             </div>
                           </div>
-                          <div className="flex justify-between px-2">
-                            <input
+                          <div className="flex justify-end px-2">
+                            {/* <input
                               value={otpMap[item._id] || ""}
                               onChange={(e) => {
                                 setOtpMap((prev) => ({
@@ -293,7 +293,7 @@ function DriverHome() {
                               }}
                               placeholder="Enter The Code"
                               className="flex border-4 p-2 rounded-lg"
-                            />
+                            /> */}
                             <div
                               onClick={() => {
                                 handleCurrent(item._id);
