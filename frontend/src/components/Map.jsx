@@ -3,12 +3,12 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import MapData from "./MapData";
 
-function Map({ dropoff, pickup }) {
+function Map({ dropoff, pickup, taxi_location }) {
   const centerPosition = [29.8647, 77.8964];
 
   const [driverPosition, setDriverPosition] = useState(null);
   const [userPosition, setUserPosition] = useState(null);
-
+  const [taxi, setTaxi] = useState(null);
   useEffect(() => {
     const findLocation = (locationName) => {
       const location = MapData.find((item) => item.name === locationName);
@@ -17,14 +17,17 @@ function Map({ dropoff, pickup }) {
 
     const newDriverPosition = findLocation(pickup);
     if (newDriverPosition) {
-      setDriverPosition(newDriverPosition);
+      setDriverPosition(newDriverPosition)
     }
 
     const newUserPosition = findLocation(dropoff);
     if (newUserPosition) {
       setUserPosition(newUserPosition);
     }
-  }, [pickup, dropoff]);
+    if (taxi_location) {
+      setTaxi(taxi_location);
+    }
+  }, [pickup, dropoff, taxi_location]);
   return (
     <MapContainer
       center={centerPosition}
@@ -43,6 +46,11 @@ function Map({ dropoff, pickup }) {
       {userPosition && (
         <Marker position={userPosition ? userPosition : [29.866, 77.8968]}>
           <Popup>To</Popup>
+        </Marker>
+      )}
+      {taxi && (
+        <Marker position={taxi ? taxi : [29.866, 77.8968]}>
+          <Popup>Driver</Popup>
         </Marker>
       )}
     </MapContainer>
