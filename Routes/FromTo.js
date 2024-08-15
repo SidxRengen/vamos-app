@@ -23,7 +23,7 @@ FromToRoute.post("/", async (req, res) => {
 });
 FromToRoute.get("/", async (req, res) => {
   const {  userId } = req.body;
-  console.log(userId)
+  // console.log(userId)
   try {
     const userHistory = await History.find({userId});
     res.send(userHistory);
