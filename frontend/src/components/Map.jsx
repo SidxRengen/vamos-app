@@ -17,7 +17,7 @@ function Map({ dropoff, pickup, taxi_location }) {
 
     const newDriverPosition = findLocation(pickup);
     if (newDriverPosition) {
-      setDriverPosition(newDriverPosition);
+      setDriverPosition(newDriverPosition)
     }
 
     const newUserPosition = findLocation(dropoff);
