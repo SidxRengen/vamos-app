@@ -17,6 +17,7 @@ import io from "socket.io-client";
 import logo from "../assets/logo.svg";
 import Map from "./Map";
 import MapData from "./MapData";
+import HamburgerMenu from "./hamburger";
 
 // const dummyData = [
 //   {
@@ -51,7 +52,7 @@ function Home() {
   const socket = useRef(null);
   const handleLogOut = () => {
     localStorage.removeItem("token");
-    message.success("Log Out Successfully!");
+     message.success("Log Out Successfully!");
     navigate("/");
   };
   const [ride_complete, setRide_complete] = useState(false);
@@ -248,6 +249,7 @@ function Home() {
   };
   return (
     <div className="flex flex-col items-center h-lvh w-full pb-4">
+      <HamburgerMenu handleLogOut={handleLogOut}/>
       {ride_complete ? (
         <div className="flex flex-col w-full h-full items-center pt-40 gap-10">
           <img src={logo} alt="" />
@@ -294,9 +296,9 @@ function Home() {
         </div>
       ) : (
         <>
-          <button onClick={handleLogOut} className="bg-black text-white p-2">
+          {/* <button onClick={handleLogOut} className="bg-black text-white p-2">
             LogOut
-          </button>
+          </button> */}
           {!full && (
             <div className="h-3/5 flex flex-col items-center w-full">
               <Map

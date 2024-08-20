@@ -6,6 +6,8 @@ import { Switch } from "antd";
 import axios from "axios";
 import { IoPerson } from "react-icons/io5";
 import { MdDone } from "react-icons/md";
+import HamburgerMenu from "./hamburger";
+import DriverHamburgerMenu from "./DriverHamburger";
 
 function DriverHome() {
   const [current_rides, setCurrent_rides] = useState([]);
@@ -155,18 +157,14 @@ function DriverHome() {
   };
   return (
     <div className="flex flex-col h-lvh w-full items-center ">
+      <DriverHamburgerMenu handleLogOut={handleLogOut}/>
       {" "}
       <div className="py-2 flex flex-col w-full">
         <div className="flex items-center justify-around">
           <div>
             <Switch value={loc} onChange={onChange} />
           </div>
-          <button
-            onClick={handleLogOut}
-            className="bg-black text-white p-2 rounded-lg "
-          >
-            LogOut
-          </button>
+          
         </div>
       </div>
       <div className="h-full flex-col w-full">
