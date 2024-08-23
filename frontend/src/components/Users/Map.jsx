@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import MapData from "./MapData";
+import MapData from "../MapData";
 
 function Map({ dropoff, pickup, taxi_location }) {
   const centerPosition = [29.8647, 77.8964];
@@ -17,7 +17,7 @@ function Map({ dropoff, pickup, taxi_location }) {
 
     const newDriverPosition = findLocation(pickup);
     if (newDriverPosition) {
-      setDriverPosition(newDriverPosition)
+      setDriverPosition(newDriverPosition);
     }
 
     const newUserPosition = findLocation(dropoff);

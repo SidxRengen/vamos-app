@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import "../styles/Login.css";
-import logo from "../assets/logo.svg";
+import "../../styles/Login.css";
+import logo from "../../assets/logo.svg";
 import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { useNavigate } from "react-router-dom";

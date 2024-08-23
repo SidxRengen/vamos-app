@@ -1,23 +1,23 @@
 import { message, Spin } from "antd";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import img from "../assets/loc.png";
-import img1 from "../assets/loc1.svg";
-import img2 from "../assets/loc3.svg";
-import img3 from "../assets/loc2.svg";
+import img from "../../assets/loc.png";
+import img1 from "../../assets/loc1.svg";
+import img2 from "../../assets/loc3.svg";
+import img3 from "../../assets/loc2.svg";
 import { FaSearch, FaStar } from "react-icons/fa";
 import { IoPerson } from "react-icons/io5";
-import drive from "../assets/drive.svg";
+import drive from "../../assets/drive.svg";
 import { BsPersonCircle } from "react-icons/bs";
-import cancel from "../assets/cancel.svg";
-import call from "../assets/call.svg";
-import message_img from "../assets/message.svg";
+import cancel from "../../assets/cancel.svg";
+import call from "../../assets/call.svg";
+import message_img from "../../assets/message.svg";
 import axios from "axios";
 import io from "socket.io-client";
-import logo from "../assets/logo.svg";
+import logo from "../../assets/logo.svg";
 import Map from "./Map";
-import MapData from "./MapData";
-import HamburgerMenu from "./hamburger";
+import MapData from "../MapData";
+import HamburgerMenu from "../Hamburger";
 
 // const dummyData = [
 //   {
@@ -52,10 +52,10 @@ function Home() {
   const socket = useRef(null);
   const handleLogOut = () => {
     localStorage.removeItem("token");
-     message.success("Log Out Successfully!");
+    message.success("Log Out Successfully!");
     navigate("/");
   };
-  const [ride_complete, setRide_complete] = useState(false);
+  const [ride_complete, setRide_complete] = useState(true);
   // useEffect(() => {
   //   localStorage.setItem("pickup", pickup);
   //   localStorage.setItem("dropoff", dropoff);
@@ -65,6 +65,7 @@ function Home() {
   //   localStorage.setItem("full", full);
   // }, [pickup, dropoff, filteredData, ride_details, driver])
   const [taxi_location, setTaxi_location] = useState(null);
+  const [hisRide, setHisRide] = useState({});
   useEffect(() => {
     socket.current = io("http://localhost:5001", {
       path: "/driver/socket.io",
@@ -77,14 +78,15 @@ function Home() {
       const ride = await rides?.filter((item) => {
         return item?.pend_id === ride_details?.id;
       });
+      setHisRide(ride[0]);
       console.log(ride);
       if (ride.length !== 0 && !ride_complete) {
         setRide_complete(true);
       }
     });
     socket.current.on("taxi_location", async (rides) => {
-      if(driver){
-         const ride = await rides?.find((item) => {
+      if (driver) {
+        const ride = await rides?.find((item) => {
           return item?.ERickId === ride_details?.driver_details._id;
         });
         setTaxi_location([ride?.lat, ride?.long]);
@@ -247,9 +249,45 @@ function Home() {
       console.error("Geolocation is not supported by this browser.");
     }
   };
+  const handlePayment = () => {
+    fetch("http://localhost:5001/payment/createOrder", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: { history_id: hisRide?._id },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        const options = {
+          key: "YOUR_RAZORPAY_KEY_ID",
+          amount: data.amount,
+          currency: data.currency,
+          name: "Vamos",
+          order_id: data.id,
+          handler: function (response) {
+            fetch("http://localhost:5001/payment/verifyPayment", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                orderId: data.id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+              }),
+            });
+          },
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      });
+  };
+
   return (
     <div className="flex flex-col items-center h-lvh w-full pb-4">
-      <HamburgerMenu handleLogOut={handleLogOut}/>
+      <HamburgerMenu handleLogOut={handleLogOut} />
       {ride_complete ? (
         <div className="flex flex-col w-full h-full items-center pt-40 gap-10">
           <img src={logo} alt="" />
@@ -289,9 +327,12 @@ function Home() {
             >
               Home
             </div>
-            {/* <div className=" border-purple-500 text-purple-500 border-2 text-center p-2 rounded-md">
-              Payment
-            </div> */}
+            <div
+              onClick={handlePayment}
+              className=" border-purple-500 text-purple-500 border-2 text-center p-2 rounded-md"
+            >
+              Pay Now
+            </div>
           </div>
         </div>
       ) : (

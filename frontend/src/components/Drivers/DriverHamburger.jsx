@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ImCross } from "react-icons/im";
 import { FiLogOut } from "react-icons/fi";
 import { TbHistory } from "react-icons/tb";
-import logo from '../assets/logo.svg'
+import logo from '../../assets/logo.svg'
 import { Link } from 'react-router-dom';
 
 const DriverHamburgerMenu = (props) => {

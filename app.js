@@ -19,7 +19,6 @@ mongoose
   .then(() => {
     // console.log("connected!");
   });
-
 const AuthRoute = require("./Routes/Auth");
 const DriverRoute = require("./Routes/Driver");
 const PathRoute = require("./Routes/Path");
@@ -27,6 +26,11 @@ const currentRides = require("./schema/CurrentRides");
 const Driver = require("./schema/DriverSchema");
 const pendingRides = require("./schema/PendingRides");
 const History = require("./schema/History");
+const AdminRoute = require("./Routes/Admin");
+const { DashboardRoute } = require("./Routes/Dashboard");
+const PaymentRoute = require("./Routes/Payment");
+const cron = require("node-cron");
+const Razorpay = require("razorpay");
 
 // app.use(cookieParser());
 // app.use(session({
@@ -146,32 +150,44 @@ io.on("connection", (socket) => {
     }
     try {
       const taxi = await TaxiLocation.findOne({ ERickId: data.ERickId });
-      console.log("taxi.running : ", taxi?.running);
-      if (taxi.running) {
-        const updateResult = await TaxiLocation.findOneAndUpdate(
-          { ERickId: data.ERickId },
-          { loc: ind, lat: data?.latitude, long: data?.longitude },
-          { new: true, upsert: true }
-        );
-        console.log("Taxi location updated:", updateResult);
-        const rides = await currentRides
-          .find()
-          .populate("driver_details", "userId");
-        io.emit("current_rides", rides);
-        const rides1 = await pendingRides
-          .find()
-          .populate("driver_details", "userId");
-        io.emit("pending_rides", rides1);
-        const rides2 = await History.find().populate(
-          "driver_details",
-          "userId"
-        );
-        io.emit("history", rides2);
-        const taxiLoc = await TaxiLocation.find();
-        io.emit("taxi_location", taxiLoc);
-      } else {
-        console.log("taxi is not running!");
+
+      if (taxi) {
+        if (taxi.running && !data.running) {
+          // Driver is stopping running, calculate the duration
+          const runningDuration = (Date.now() - taxi.runningStartTime) / 1000; // in seconds
+          taxi.dailyRunningDuration += runningDuration;
+          taxi.running = false;
+        } else if (!taxi.running && data.running) {
+          // Driver is starting running
+          taxi.runningStartTime = Date.now();
+          taxi.running = true;
+        }
+
+        // Update location and save changes
+        taxi.loc = ind;
+        taxi.lat = data.latitude;
+        taxi.long = data.longitude;
+        await taxi.save();
+
+        console.log("Taxi location updated:", taxi);
       }
+
+      // Emit the updated ride and location data to clients
+      const rides = await currentRides
+        .find()
+        .populate("driver_details", "userId");
+      io.emit("current_rides", rides);
+
+      const rides1 = await pendingRides
+        .find()
+        .populate("driver_details", "userId");
+      io.emit("pending_rides", rides1);
+
+      const rides2 = await History.find().populate("driver_details", "userId");
+      io.emit("history", rides2);
+
+      const taxiLoc = await TaxiLocation.find();
+      io.emit("taxi_location", taxiLoc);
     } catch (err) {
       console.error("Error updating taxi location:", err);
     }
@@ -182,12 +198,106 @@ app.use("/auth", AuthRoute);
 app.use("/from-to", FromToRoute);
 app.use("/drivers", DriverRoute);
 app.use("/path", PathRoute);
+app.use("/admin", AdminRoute);
+app.use("/dashboard", DashboardRoute);
+app.use("/payment", PaymentRoute);
 
 app.get("/", (req, res) => {
   res.send({ home: "True" }).status(200);
 });
+const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
+const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
+
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
+
+const sendPaymentLinks = async () => {
+  try {
+    const startOfWeek = new Date();
+    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay()); // Start of the week
+
+    const endOfWeek = new Date();
+    endOfWeek.setDate(endOfWeek.getDate() - endOfWeek.getDay() + 6); // End of the week
+
+    // Aggregate rides for the week
+    const weeklyRides = await History.aggregate([
+      {
+        $match: {
+          date: { $gte: startOfWeek, $lte: endOfWeek },
+        },
+      },
+      {
+        $group: {
+          _id: "$userId",
+          totalAmount: { $sum: "$charge" },
+        },
+      },
+    ]);
+
+    for (const ride of weeklyRides) {
+      const userId = ride._id;
+      const totalAmount = ride.totalAmount;
+
+      // Create Razorpay order
+      const razorpayOrder = await razorpay.orders.create({
+        amount: totalAmount * 100, // amount in paise
+        currency: "INR",
+        receipt: `receipt_${userId}_${Date.now()}`,
+      });
+
+      const payment = new Payment({
+        details: userId,
+        orderId: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        receipt: razorpayOrder.receipt,
+      });
+
+      await payment.save();
+
+      // Send payment link via WhatsApp using Gupshup
+      const message = `Hello, your weekly ride charges are ₹${totalAmount}. Please complete your payment using the following link: ${process.env.PAYMENT_URL}${razorpayOrder.id}`;
+
+      await axios.post(
+        GUPSHUP_API_URL,
+        {
+          sender: process.env.WHATSAPP_SENDER_ID,
+          receiver: userId,
+          message: {
+            type: "text",
+            text: message,
+          },
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${GUPSHUP_API_KEY}`,
+          },
+        }
+      );
+
+      console.log(`Payment link sent to user ${userId}`);
+    }
+  } catch (error) {
+    console.error("Error sending payment links:", error);
+  }
+};
+
+// Schedule the task to run every Monday at 00:00
+cron.schedule("0 0 * * 1", () => {
+  console.log("Running weekly payment link function...");
+  sendPaymentLinks();
+});
 server.listen(PORT, () => {
   console.log(`WebSocket server running on ws://localhost:${PORT}/socket.io`);
+});
+
+// Reset daily running duration at midnight
+cron.schedule("0 0 * * *", async () => {
+  await TaxiLocation.updateMany({}, { dailyRunningDuration: 0 });
+  console.log("Daily running duration reset at midnight");
 });
 // app.listen(process.env.BACKEND_PORT, () => {
 //   console.log(`listening!`);
