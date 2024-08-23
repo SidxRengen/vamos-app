@@ -9,6 +9,8 @@ const taxiLocationSchema = new mongoose.Schema({
   long: { type: Number },
   timestamp: { type: Date, default: Date.now },
   running: { type: Boolean, required: true, default: true },
+  runningStartTime: { type: Date }, // Track when running starts
+  dailyRunningDuration: { type: Number, default: 0 }, // Track total running duration for the day in seconds
 });
 
 const TaxiLocation = mongoose.model("TaxiLocation", taxiLocationSchema);

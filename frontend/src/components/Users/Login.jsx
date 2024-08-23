@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import "../styles/Login.css";
-import logo from "../assets/logo.svg";
+import "../../styles/Login.css";
+import logo from "../../assets/logo.svg";
 import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
@@ -61,7 +61,7 @@ const Login = () => {
           Continue
         </button>
       </form>
-      <p className=" font-thin">or continue with</p>
+      {/* <p className=" font-thin">or continue with</p>
       <div className="social-login">
         <button>
           <FaFacebook size={30} color="blue" />
@@ -72,7 +72,7 @@ const Login = () => {
         <button>
           <MdEmail color="black" size={30} />
         </button>
-      </div>
+      </div> */}
       <p>
         Don't have an account?{" "}
         <a href="#" onClick={() => navigate("/register")}>

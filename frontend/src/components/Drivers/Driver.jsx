@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import "../styles/Login.css";
-import "../App.css";
-import logo from "../assets/logo.svg";
+import "../../styles/Login.css";
+import "../../App.css";
+import logo from "../../assets/logo.svg";
 import { useNavigate } from "react-router-dom";
 import { message } from "antd";
 import axios from "axios";

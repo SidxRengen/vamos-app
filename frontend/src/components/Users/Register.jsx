@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import "../styles/Login.css";
-import "../App.css";
-import logo from "../assets/logo.svg";
+import "../../styles/Login.css";
+import "../../App.css";
+import logo from "../../assets/logo.svg";
 import { FaGoogle } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { message } from "antd";

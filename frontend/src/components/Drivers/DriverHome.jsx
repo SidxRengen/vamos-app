@@ -6,7 +6,6 @@ import { Switch } from "antd";
 import axios from "axios";
 import { IoPerson } from "react-icons/io5";
 import { MdDone } from "react-icons/md";
-import HamburgerMenu from "./hamburger";
 import DriverHamburgerMenu from "./DriverHamburger";
 
 function DriverHome() {
