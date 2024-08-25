@@ -7,6 +7,8 @@ import axios from "axios";
 import { IoPerson } from "react-icons/io5";
 import { MdDone } from "react-icons/md";
 import DriverHamburgerMenu from "./DriverHamburger";
+import MapData from "../MapData";
+import { FaPhoneAlt } from "react-icons/fa";
 
 function DriverHome() {
   const [current_rides, setCurrent_rides] = useState([]);
@@ -17,6 +19,10 @@ function DriverHome() {
   const [current, setCurrent] = useState(false);
   const navigate = useNavigate();
   const socket = useRef(null); // Use a ref to ensure socket is stable
+  const getLocationNameById = (locId) => {
+    const location = MapData.find((loc) => loc.loc === locId);
+    return location ? location.name : "Unknown Location";
+  };
   useEffect(() => {
     setLoading(true);
     socket.current = io("http://localhost:5001", {
@@ -25,13 +31,23 @@ function DriverHome() {
       withCredentials: true,
     });
 
-    socket.current.on("current_rides", (rides) => {
-      setCurrent_rides(rides);
+    socket.current.on("current_rides", async (rides) => {
+      const newRides = await rides?.map((ride) => ({
+        ...ride,
+        from: getLocationNameById(parseInt(ride.from)),
+        to: getLocationNameById(parseInt(ride.to)),
+      }));
+      setCurrent_rides(newRides);
       console.log("Current rides received:", rides);
     });
 
-    socket.current.on("pending_rides", (rides) => {
-      setPending_rides(rides);
+    socket.current.on("pending_rides", async (rides) => {
+      const newRides = await rides?.map((ride) => ({
+        ...ride,
+        from: getLocationNameById(parseInt(ride.from)),
+        to: getLocationNameById(parseInt(ride.to)),
+      }));
+      setPending_rides(newRides);
       console.log("Pending rides received:", rides);
     });
 
@@ -125,20 +141,20 @@ function DriverHome() {
     // if (otpMap[e]?.length !== 6) {
     //   message.warning("Enter OTP of 6 Characters");
     // } else {
-      try {
-        const res = await axios.post("http://localhost:5001/path/current", {
-          pendingId: e,
-          otp: otpMap[e], // Use the OTP for the specific ride
-        });
-        if (res.status === 200) {
-          message.success("Ride Booked!");
-        } else {
-          message.warning("Wrong OTP!");
-        }
-      } catch (error) {
-        message.warning(error.response.data.response);
-        console.log(error.response.data.response);
+    try {
+      const res = await axios.post("http://localhost:5001/path/current", {
+        pendingId: e,
+        otp: otpMap[e],
+      });
+      if (res.status === 200) {
+        message.success("Ride Booked!");
+      } else {
+        message.warning("Wrong OTP!");
       }
+    } catch (error) {
+      message.warning(error.response.data.response);
+      console.log(error.response.data.response);
+    }
     // }
   };
   // console.log(loc);
@@ -156,14 +172,12 @@ function DriverHome() {
   };
   return (
     <div className="flex flex-col h-lvh w-full items-center ">
-      <DriverHamburgerMenu handleLogOut={handleLogOut}/>
-      {" "}
+      <DriverHamburgerMenu handleLogOut={handleLogOut} />{" "}
       <div className="py-2 flex flex-col w-full">
         <div className="flex items-center justify-around">
           <div>
             <Switch value={loc} onChange={onChange} />
           </div>
-          
         </div>
       </div>
       <div className="h-full flex-col w-full">
@@ -189,24 +203,28 @@ function DriverHome() {
                   {current_rides
                     ?.filter((item) => {
                       return (
-                        item?.driver_details?._id === localStorage.getItem("id")
+                        item?.driver_details === localStorage.getItem("id")
                       );
                     })
                     ?.map((item) => {
                       return (
                         <div className=" border-2 w-full flex flex-col p-2 gap-2">
                           <div>
-                            <span className="text-xl text-gray-500">User1</span>
+                            <span className="text-xl ">
+                              {item?.userId?.username}
+                            </span>
                           </div>
                           <div className="flex justify-between">
                             <div className="flex items-center gap-2">
                               <span className="text-lg  text-gray-500">
                                 From:
                               </span>
-                              <span className="border-b-2 text-lg">loc1</span>
+                              <span className="border-b-2 text-lg">
+                                {item?.from}
+                              </span>
                             </div>
                             <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
-                              <span className="text-md">2</span> <IoPerson />
+                              <span className="text-md">1</span> <IoPerson />
                             </span>
                           </div>
                           <div className="flex justify-between">
@@ -214,10 +232,16 @@ function DriverHome() {
                               <span className="text-lg  text-gray-500">
                                 To:
                               </span>
-                              <span className="border-b-2  text-lg">loc2</span>
+                              <span className="border-b-2  text-lg">
+                                {item?.to}
+                              </span>
                             </div>
                           </div>
-                          <div className="flex justify-end px-2">
+                          <div className="flex justify-between pr-2 ">
+                            <div className="flex items-center gap-2">
+                              {/* <span className="  text-gray-500">Phone :</span>
+                              <span> {item?.userId?.phone}</span> */}
+                            </div>
                             <div
                               onClick={() => {
                                 handleSubmit(item._id);
@@ -250,7 +274,7 @@ function DriverHome() {
                   {pending_rides
                     ?.filter((item) => {
                       return (
-                        item?.driver_details?._id === localStorage.getItem("id")
+                        item?.driver_details === localStorage.getItem("id")
                       );
                     })
                     ?.map((item) => {
@@ -258,17 +282,22 @@ function DriverHome() {
                       return (
                         <div className=" border-2 w-full flex flex-col p-2 gap-2">
                           <div>
-                            <span className="text-xl text-gray-500">User1</span>
+                            <span className="text-xl ">
+                              {" "}
+                              {item?.userId?.username}
+                            </span>
                           </div>
                           <div className="flex justify-between">
                             <div className="flex items-center gap-2">
                               <span className="text-lg  text-gray-500">
                                 From:
                               </span>
-                              <span className="border-b-2 text-lg">loc1</span>
+                              <span className="border-b-2 text-lg">
+                                {item?.from}
+                              </span>
                             </div>
                             <span className="flex items-center bg border-2 px-2 py-1 rounded-xl gap-1">
-                              <span className="text-md">2</span> <IoPerson />
+                              <span className="text-md">1</span> <IoPerson />
                             </span>
                           </div>
                           <div className="flex justify-between">
@@ -276,10 +305,12 @@ function DriverHome() {
                               <span className="text-lg  text-gray-500">
                                 To:
                               </span>
-                              <span className="border-b-2  text-lg">loc2</span>
+                              <span className="border-b-2  text-lg">
+                                {item?.to}
+                              </span>
                             </div>
                           </div>
-                          <div className="flex justify-end px-2">
+                          <div className="flex justify-end pr-2 items-center">
                             {/* <input
                               value={otpMap[item._id] || ""}
                               onChange={(e) => {
@@ -291,6 +322,14 @@ function DriverHome() {
                               placeholder="Enter The Code"
                               className="flex border-4 p-2 rounded-lg"
                             /> */}
+                            <a
+                              className=" p-2 bg-blue-500 text-white rounded-lg border-4 flex items-center gap-2 shadow-xl "
+                              href={`tel:${item?.userId?.phone}`}
+                            >
+                              <FaPhoneAlt size="20" />
+                              Phone
+                              {/* <span> {item?.userId?.phone}</span> */}
+                            </a>
                             <div
                               onClick={() => {
                                 handleCurrent(item._id);

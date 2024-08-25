@@ -617,6 +617,10 @@ PathRoute.post("/pending", async (req, res) => {
         b++;
       }
     });
+    if (runn.length == 0) {
+      res.status(300).send("no taxi available now");
+      return;
+    }
     curr.map(async (el) => {
       let a = [];
       a.push(el?.from);
@@ -635,9 +639,6 @@ PathRoute.post("/pending", async (req, res) => {
     console.log("pend ", pend);
     // console.log("drivers ", drivers);
     console.log("runn ", runn);
-    if (runn.length == 0) {
-      res.status(201).send({ response: "no taxi is running now" });
-    }
     // let loc = new Array(4);
     let vis = new Array(N).fill(0);
 

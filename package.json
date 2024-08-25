@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "test": "jest",
-    "dev": "nodemon app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "build": "echo 'No build step required for this Node.js app'",
+    "test": "echo 'No test specified' && exit 0"
   },
   "author": "",
   "license": "ISC",

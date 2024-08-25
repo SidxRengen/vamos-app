@@ -31,6 +31,8 @@ const { DashboardRoute } = require("./Routes/Dashboard");
 const PaymentRoute = require("./Routes/Payment");
 const cron = require("node-cron");
 const Razorpay = require("razorpay");
+const Payment = require("./schema/PaymentSchema");
+const User = require("./schema/UserSchema");
 
 // app.use(cookieParser());
 // app.use(session({
@@ -57,7 +59,7 @@ const FRONTEND_URL = process.env.FRONTEND_PORT || "http://localhost:5173";
 
 app.use(
   cors({
-    origin: FRONTEND_URL,
+    origin: [FRONTEND_URL, "http://localhost:5174"],
     methods: ["GET", "POST"],
     credentials: true,
   })
@@ -68,18 +70,19 @@ const server = http.createServer(app);
 const io = socketIo(server, {
   path: "/driver/socket.io",
   cors: {
-    origin: FRONTEND_URL,
+    origin: [FRONTEND_URL, "http://localhost:5174"],
     methods: ["GET", "POST"],
     credentials: true,
   },
 });
+
 io.on("connection", (socket) => {
   console.log("New taxi connected");
 
   // Listen for location updates from taxi
   socket.on("data", async (data) => {
     // console.log(data);
-    console.log("Taxi location update received:", data);
+    // console.log("Taxi location update received:", data);
 
     // Save taxi location to database
     let lat = [
@@ -152,16 +155,16 @@ io.on("connection", (socket) => {
       const taxi = await TaxiLocation.findOne({ ERickId: data.ERickId });
 
       if (taxi) {
-        if (taxi.running && !data.running) {
-          // Driver is stopping running, calculate the duration
-          const runningDuration = (Date.now() - taxi.runningStartTime) / 1000; // in seconds
-          taxi.dailyRunningDuration += runningDuration;
-          taxi.running = false;
-        } else if (!taxi.running && data.running) {
-          // Driver is starting running
-          taxi.runningStartTime = Date.now();
-          taxi.running = true;
-        }
+        // if (taxi.running && !data.running) {
+        //   // Driver is stopping running, calculate the duration
+        //   const runningDuration = (Date.now() - taxi.runningStartTime) / 1000; // in seconds
+        //   taxi.dailyRunningDuration += runningDuration;
+        //   taxi.running = false;
+        // } else if (!taxi.running && data.running) {
+        //   // Driver is starting running
+        //   taxi.runningStartTime = Date.now();
+        //   taxi.running = true;
+        // }
 
         // Update location and save changes
         taxi.loc = ind;
@@ -169,18 +172,20 @@ io.on("connection", (socket) => {
         taxi.long = data.longitude;
         await taxi.save();
 
-        console.log("Taxi location updated:", taxi);
+        // console.log("Taxi location updated:", taxi);
       }
 
       // Emit the updated ride and location data to clients
-      const rides = await currentRides
-        .find()
-        .populate("driver_details", "userId");
+      const rides = await currentRides.find().populate({
+        path: "userId",
+        select: "username email phone",
+      });
       io.emit("current_rides", rides);
-
-      const rides1 = await pendingRides
-        .find()
-        .populate("driver_details", "userId");
+      const rides1 = await pendingRides.find().populate({
+        path: "userId",
+        select: "username email phone",
+      });
+      console.log(rides1);
       io.emit("pending_rides", rides1);
 
       const rides2 = await History.find().populate("driver_details", "userId");
@@ -205,7 +210,7 @@ app.use("/payment", PaymentRoute);
 app.get("/", (req, res) => {
   res.send({ home: "True" }).status(200);
 });
-const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
+const GUPSHUP_API_URL = process.env.GUPSHUP_API_URL;
 const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
 
 const razorpay = new Razorpay({
@@ -216,10 +221,10 @@ const razorpay = new Razorpay({
 const sendPaymentLinks = async () => {
   try {
     const startOfWeek = new Date();
-    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay()); // Start of the week
+    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
 
     const endOfWeek = new Date();
-    endOfWeek.setDate(endOfWeek.getDate() - endOfWeek.getDay() + 6); // End of the week
+    endOfWeek.setDate(endOfWeek.getDate() - endOfWeek.getDay() + 6);
 
     // Aggregate rides for the week
     const weeklyRides = await History.aggregate([
@@ -240,9 +245,17 @@ const sendPaymentLinks = async () => {
       const userId = ride._id;
       const totalAmount = ride.totalAmount;
 
+      // Fetch the user's phone number based on userId
+      const user = await User.findById(userId);
+      if (!user || !user.phone) {
+        console.log(`User ${userId} does not have a valid phone number.`);
+        continue;
+      }
+      const userPhoneNumber = user.phone;
+
       // Create Razorpay order
       const razorpayOrder = await razorpay.orders.create({
-        amount: totalAmount * 100, // amount in paise
+        amount: totalAmount * 100,
         currency: "INR",
         receipt: `receipt_${userId}_${Date.now()}`,
       });
@@ -264,7 +277,7 @@ const sendPaymentLinks = async () => {
         GUPSHUP_API_URL,
         {
           sender: process.env.WHATSAPP_SENDER_ID,
-          receiver: userId,
+          receiver: userPhoneNumber,
           message: {
             type: "text",
             text: message,
@@ -278,7 +291,7 @@ const sendPaymentLinks = async () => {
         }
       );
 
-      console.log(`Payment link sent to user ${userId}`);
+      console.log(`Payment link sent to user ${userPhoneNumber}`);
     }
   } catch (error) {
     console.error("Error sending payment links:", error);
@@ -295,10 +308,10 @@ server.listen(PORT, () => {
 });
 
 // Reset daily running duration at midnight
-cron.schedule("0 0 * * *", async () => {
-  await TaxiLocation.updateMany({}, { dailyRunningDuration: 0 });
-  console.log("Daily running duration reset at midnight");
-});
+// cron.schedule("0 0 * * *", async () => {
+//   await TaxiLocation.updateMany({}, { dailyRunningDuration: 0 });
+//   console.log("Daily running duration reset at midnight");
+// });
 // app.listen(process.env.BACKEND_PORT, () => {
 //   console.log(`listening!`);
 // });

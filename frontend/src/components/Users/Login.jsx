@@ -75,7 +75,7 @@ const Login = () => {
       </div> */}
       <p>
         Don't have an account?{" "}
-        <a href="#" onClick={() => navigate("/register")}>
+        <a href="#" className="text-blue-600" onClick={() => navigate("/register")}>
           Sign up
         </a>
       </p>

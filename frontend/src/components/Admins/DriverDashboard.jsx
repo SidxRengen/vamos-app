@@ -1,6 +1,7 @@
 // src/components/DriverDashboard.js
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
+import { DatePicker, Button, Row, Col } from "antd";
 import DataTable from "./DataTable";
 import { Bar } from "react-chartjs-2";
 import {
@@ -23,15 +24,29 @@ ChartJS.register(
 );
 
 const DriverDashboard = () => {
+  const [selectedDate, setSelectedDate] = useState(null); // Selected date from DatePicker
   const [drivers, setDrivers] = useState([]);
   const [chartData, setChartData] = useState({
     labels: [],
-    datasets: []
+    datasets: [],
   });
 
-  useEffect(() => {
+  const handleDateChange = (date) => {
+    setSelectedDate(date);
+  };
+
+  const fetchDriverData = () => {
+    if (!selectedDate) {
+      alert("Please select a date first.");
+      return;
+    }
+
+    const formattedDate = selectedDate.format("YYYY-MM-DD"); // Format date for API
+
     axios
-      .get("http://localhost:5001/drivers/allDrivers")
+      .post("http://localhost:5001/dashboard/drivers/daywise", {
+        date: formattedDate,
+      })
       .then((response) => {
         setDrivers(response.data);
         generateChartData(response.data);
@@ -39,11 +54,11 @@ const DriverDashboard = () => {
       .catch((error) => {
         console.error("Error fetching driver data:", error);
       });
-  }, []);
+  };
 
   const generateChartData = (drivers) => {
-    const labels = drivers.map((driver) => driver.name);
-    const rideCounts = drivers.map((driver) => driver.numberOfTrips);
+    const labels = drivers.map((driver) => driver.driver.name);
+    const rideCounts = drivers.map((driver) => driver.numberOfRides);
     const onlineDurations = drivers.map((driver) => driver.onlineDuration);
 
     setChartData({
@@ -64,18 +79,35 @@ const DriverDashboard = () => {
   };
 
   const columns = [
-    { Header: "Name", accessor: "name" },
-    { Header: "Phone Number", accessor: "phoneNumber" },
-    { Header: "Number of Trips", accessor: "numberOfTrips" },
-    { Header: "Online Duration (hrs)", accessor: "onlineDuration" },
+    { Header: "Name", accessor: "driver.name" },
+    { Header: "Phone Number", accessor: "driver.phoneNumber" },
+    { Header: "Number of Trips", accessor: "numberOfRides" },
+    { Header: "UPI ID", accessor: "onlineDuration" },
   ];
 
   return (
     <div>
       <h2>Driver Dashboard</h2>
-      <div style={{ margin: "20px 0" }}>
-        <Bar data={chartData} options={{ responsive: true }} />
-      </div>
+      <Row gutter={[16, 16]}>
+        <Col span={12}>
+          <DatePicker
+            onChange={handleDateChange}
+            format="YYYY-MM-DD"
+            style={{ marginRight: 16 }}
+          />
+          <Button
+            type="primary"
+            onClick={fetchDriverData}
+            style={{ marginBottom: "20px" }}
+          >
+            Fetch Data
+          </Button>
+        </Col>
+
+        <div style={{ margin: "20px 0" }}>
+          <Bar data={chartData} options={{ responsive: true }} />
+        </div>
+      </Row>
       <DataTable columns={columns} data={drivers} />
     </div>
   );

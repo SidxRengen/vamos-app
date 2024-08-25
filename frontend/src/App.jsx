@@ -32,7 +32,7 @@ function App() {
             <Route path="/driver" element={<DriverLogin />} />
             <Route path="/driver/home" element={<DriverHome />} />
             <Route path="/admin" element={<AdminLogin />} />
-            <Route path="/admin/signup" element={<AdminSignup />} />
+            {/* <Route path="/admin/signup" element={<AdminSignup />} /> */}
             <Route path="/admin/dashboard" element={<Dashboard />} />
           </Routes>
         </BrowserRouter>
