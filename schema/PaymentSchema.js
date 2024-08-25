@@ -1,4 +1,5 @@
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
@@ -7,32 +8,32 @@ const PaymentSchema = new Schema({
   orderId: {
     type: String,
     required: true,
-    unique: true, 
+    unique: true,
   },
   amount: {
     type: Number,
-    required: true, 
+    required: true,
   },
   currency: {
     type: String,
-    required: true, 
+    required: true,
   },
   receipt: {
     type: String,
-    required: true, 
+    required: true,
   },
   status: {
     type: String,
-    enum: ["created", "paid", "failed", "cancelled"], 
-    default: "created", 
+    enum: ["created", "paid", "failed", "cancelled"],
+    default: "created",
   },
   createdAt: {
     type: Date,
-    default: Date.now, 
+    default: Date.now,
   },
   updatedAt: {
     type: Date,
-    default: Date.now, 
+    default: Date.now,
   },
 });
 PaymentSchema.pre("save", function (next) {

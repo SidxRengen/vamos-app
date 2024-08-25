@@ -1,4 +1,5 @@
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
 const mongoose = require("mongoose");
 const TaxiLocation = require("./TaxiLocation");
 const { Schema } = mongoose;

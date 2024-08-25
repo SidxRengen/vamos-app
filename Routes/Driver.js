@@ -1,4 +1,5 @@
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
 const express = require("express");
 const DriverRoute = express.Router();
 const Driver = require("../schema/DriverSchema");
@@ -151,7 +152,12 @@ DriverRoute.post("/is_running", async (req, res) => {
     return res.status(200).json({ response: taxi });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ response: "An error occurred while updating taxi status.", error: error.message });
+    return res
+      .status(500)
+      .json({
+        response: "An error occurred while updating taxi status.",
+        error: error.message,
+      });
   }
 });
 DriverRoute.post("/running", async (req, res) => {
@@ -165,16 +171,20 @@ DriverRoute.post("/running", async (req, res) => {
     }
 
     // Update the running status
-    await TaxiLocation.updateOne(
-      { ERickId },
-      { running: run }
-    );
+    await TaxiLocation.updateOne({ ERickId }, { running: run });
 
     // Respond with success
-    return res.status(200).json({ response: "Taxi status updated successfully." });
+    return res
+      .status(200)
+      .json({ response: "Taxi status updated successfully." });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ response: "An error occurred while updating taxi status.", error: error.message });
+    return res
+      .status(500)
+      .json({
+        response: "An error occurred while updating taxi status.",
+        error: error.message,
+      });
   }
 });
 

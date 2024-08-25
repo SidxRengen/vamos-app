@@ -8,7 +8,7 @@ import Home from "./components/Users/Home";
 import Driver from "./components/Drivers/Driver";
 import DriverLogin from "./components/Drivers/DriverLogin";
 import DriverHome from "./components/Drivers/DriverHome";
-import HistoryPage from "./components/Users/historypage";
+import HistoryPage from "./components/Users/Historypage";
 import DriverHistoryPage from "./components/Drivers/DriverHistory";
 import ErrorBoundary from "antd/es/alert/ErrorBoundary";
 import AdminLogin from "./components/Admins/AdminLogin";

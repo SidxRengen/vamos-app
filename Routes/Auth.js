@@ -1,4 +1,5 @@
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
 const express = require("express");
 const AuthRoute = express.Router();
 const nodemailer = require("nodemailer");
@@ -6,7 +7,7 @@ const User = require("../schema/UserSchema");
 const History = require("../schema/History");
 const { createClient } = require("redis");
 const bcrypt = require("bcrypt");
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
 //connecting to local redis for now
 const client = createClient({
@@ -54,9 +55,19 @@ const sendVerificationEmail = (email, verificationCode) => {
 };
 
 AuthRoute.post("/signup", async (req, res) => {
-  const { username, email, degree, branch, enrollment, phone, year, otp, password } = req.body;
+  const {
+    username,
+    email,
+    degree,
+    branch,
+    enrollment,
+    phone,
+    year,
+    otp,
+    password,
+  } = req.body;
   let verificationOTP;
-  
+
   if (client.isOpen) {
     verificationOTP = await client.get(`${email}`);
 
@@ -72,7 +83,7 @@ AuthRoute.post("/signup", async (req, res) => {
             year,
             branch,
             degree,
-            password
+            password,
           });
 
           // await History.create({
@@ -94,7 +105,6 @@ AuthRoute.post("/signup", async (req, res) => {
     res.status(401).send("Client Disconnected");
   }
 });
-
 
 // AuthRoute.post("/login", async (req, res) => {
 //   const { email, otp, password } = req.body;
@@ -132,25 +142,27 @@ AuthRoute.post("/signup", async (req, res) => {
 //     res.status(500).send("Internal Server Error");
 //   }
 // });
-AuthRoute.post('/login', async (req, res) => {
+AuthRoute.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
   try {
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(401).send('User not found');
+      return res.status(401).send("User not found");
     }
     const JWT_SECRET = process.env.SECRET;
     const isMatch = await bcrypt.compare(password, user.password);
     if (isMatch) {
-      const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '1h' });
+      const token = jwt.sign({ userId: user._id }, JWT_SECRET, {
+        expiresIn: "1h",
+      });
       return res.status(200).send({ token, user });
     } else {
-      return res.status(401).send('Incorrect password');
+      return res.status(401).send("Incorrect password");
     }
   } catch (error) {
-    console.log('error: ', error);
-    return res.status(500).send('Internal Server Error');
+    console.log("error: ", error);
+    return res.status(500).send("Internal Server Error");
   }
 });
 
