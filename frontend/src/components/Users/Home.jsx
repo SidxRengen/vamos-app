@@ -18,6 +18,7 @@ import logo from "../../assets/logo.svg";
 import Map from "./Map";
 import MapData from "../MapData";
 import HamburgerMenu from "../Hamburger";
+import { RiCustomerService2Fill } from "react-icons/ri";
 
 // const dummyData = [
 //   {
@@ -55,7 +56,7 @@ function Home() {
     message.success("Log Out Successfully!");
     navigate("/");
   };
-  const [ride_complete, setRide_complete] = useState(true);
+  const [ride_complete, setRide_complete] = useState(false);
   // useEffect(() => {
   //   localStorage.setItem("pickup", pickup);
   //   localStorage.setItem("dropoff", dropoff);
@@ -74,12 +75,12 @@ function Home() {
     });
     socket.current.on("history", async (rides) => {
       // setHistory(rides);
-      console.log(rides);
+      //console.log(rides);
       const ride = await rides?.filter((item) => {
         return item?.pend_id === ride_details?.id;
       });
       setHisRide(ride[0]);
-      console.log(ride);
+      //console.log(ride);
       if (ride.length !== 0 && !ride_complete) {
         setRide_complete(true);
       }
@@ -89,7 +90,9 @@ function Home() {
         const ride = await rides?.find((item) => {
           return item?.ERickId === ride_details?.driver_details._id;
         });
-        setTaxi_location([ride?.lat, ride?.long]);
+        //console.log(ride.lat);
+        var points = [ride?.lat, ride?.long];
+        setTaxi_location(points);
       }
     });
     // const storedPickup = localStorage.getItem("pickup")
@@ -327,12 +330,12 @@ function Home() {
             >
               Home
             </div>
-            <div
+            {/* <div
               onClick={handlePayment}
               className=" border-purple-500 text-purple-500 border-2 text-center p-2 rounded-md"
             >
               Pay Now
-            </div>
+            </div> */}
           </div>
         </div>
       ) : (
@@ -345,6 +348,7 @@ function Home() {
               <Map
                 dropoff={dropoff}
                 pickup={pickup}
+                driver={driver}
                 taxi_location={taxi_location}
               />
             </div>
@@ -560,12 +564,23 @@ function Home() {
                         <span>Cancel ride</span>
                       </div> */}
                       <div className="flex flex-col items-center">
-                        <img src={message_img} alt="" />
-                        <span>Message</span>
+                        <a
+                          href={`tel:${ride_details?.driver_details?.phoneNumber}`}
+                        >
+                          <img src={call} alt="" />
+                        </a>
+                        <span>Call</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <img src={call} alt="" />
-                        <span>Call</span>
+                        <a
+                          href={`tel:+91 78490 74804`}
+                        >
+                          <RiCustomerService2Fill
+                            size={35}
+                            className="bg-red-300 h-16 w-16 p-3 rounded-full"
+                          />
+                        </a>
+                        <span>Help</span>
                       </div>
                     </div>
                   </div>

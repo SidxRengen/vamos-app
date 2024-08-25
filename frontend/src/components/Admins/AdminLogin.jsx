@@ -68,12 +68,12 @@ const AdminLogin = () => {
           Login
         </button>
       </form>
-      <p>
+      {/* <p>
         Don't have an account?{" "}
         <a href="#" onClick={() => navigate("/admin/signup")}>
           Sign up
         </a>
-      </p>
+      </p> */}
     </div>
   );
 };

@@ -14,7 +14,11 @@ const DataTable = ({ columns, data }) => {
         {headerGroups.map((headerGroup) => (
           <tr {...headerGroup.getHeaderGroupProps()} key={headerGroup.id}>
             {headerGroup.headers.map((column) => (
-              <th {...column.getHeaderProps()} className="border px-4 py-2" key={column.id}>
+              <th
+                {...column.getHeaderProps()}
+                className="border px-4 py-2 text-center"
+                key={column.id}
+              >
                 {column.render("Header")}
               </th>
             ))}
@@ -25,9 +29,17 @@ const DataTable = ({ columns, data }) => {
         {rows.map((row) => {
           prepareRow(row);
           return (
-            <tr {...row.getRowProps()} className="hover:bg-gray-100" key={row.id}>
+            <tr
+              {...row.getRowProps()}
+              className="hover:bg-gray-100"
+              key={row.id}
+            >
               {row.cells.map((cell) => (
-                <td {...cell.getCellProps()} className="border px-4 py-2" key={cell.column.id}>
+                <td
+                  {...cell.getCellProps()}
+                  className="border px-4 py-2 text-center"
+                  key={cell.column.id}
+                >
                   {cell.render("Cell")}
                 </td>
               ))}

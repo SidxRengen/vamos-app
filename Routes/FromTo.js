@@ -3,29 +3,14 @@ const express = require("express");
 const FromToRoute = express.Router();
 const History = require("../schema/History");
 
-FromToRoute.post("/", async (req, res) => {
-  const { from, to, userId } = req.body;
+FromToRoute.post("/userHistory", async (req, res) => {
+  const { Id } = req.body;
   try {
-    const userHistory = await History.findOne({ userId });
+    const userHistory = await History.find({ userId: Id }).populate({
+      path: "driver_details",
+      select: "name",
+    });
     console.log(userHistory);
-    const history = {
-      from,
-      to,
-      peeps,
-    };
-    userHistory.history.push(history);
-    userHistory.save();
-    res.send(userHistory);
-  } catch (err) {
-    console.log(err);
-    res.sendStatus(400);
-  }
-});
-FromToRoute.get("/", async (req, res) => {
-  const {  userId } = req.body;
-  // console.log(userId)
-  try {
-    const userHistory = await History.find({userId});
     res.send(userHistory);
   } catch (err) {
     console.log(err);
@@ -33,4 +18,18 @@ FromToRoute.get("/", async (req, res) => {
   }
 });
 
+FromToRoute.post("/driverHistory", async (req, res) => {
+  const { Id } = req.body;
+  try {
+    const userHistory = await History.find({ driver_details: Id }).populate({
+      path: "userId",
+      select: "username email phone",
+    });
+    console.log(userHistory);
+    res.send(userHistory);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(400);
+  }
+});
 module.exports = FromToRoute;

@@ -2,10 +2,16 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Select, DatePicker, Button } from "antd";
 import DataTable from "./DataTable";
+import MapData from "../MapData";
 
 const { Option } = Select;
 
 const CustomerDashboard = () => {
+  const getLocationNameById = (locId) => {
+    const location = MapData.find((loc) => loc.loc === locId);
+    return location ? location.name : "Unknown Location";
+  };
+
   const [customerId, setCustomerId] = useState("");
   const [startDate, setStartDate] = useState(null);
   const [customerData, setCustomerData] = useState(null);
@@ -37,7 +43,15 @@ const CustomerDashboard = () => {
           params: { startDate: startDate.format("YYYY-MM-DD") }, // Format date for query
         }
       );
-      setCustomerData(response.data);
+
+      // Map the 'from' and 'to' fields to their corresponding location names
+      const mappedRides = response.data.rides.map((ride) => ({
+        ...ride,
+        from: getLocationNameById(parseInt(ride.from)),
+        to: getLocationNameById(parseInt(ride.to)),
+      }));
+
+      setCustomerData({ ...response.data, rides: mappedRides });
     } catch (error) {
       console.error("Error fetching customer data", error);
     }

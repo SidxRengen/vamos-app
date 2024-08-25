@@ -14,12 +14,14 @@ function Dashboard() {
   };
   return (
     <div className="w-lvw h-full">
-      <span
-        onClick={handleLogOut}
-        className="bg-black p-2 text-white rounded-lg mx-40"
-      >
-        Log Out
-      </span>
+      <div className="w-lvw flex justify-center">
+        <span
+          onClick={handleLogOut}
+          className="bg-black p-2 text-white rounded-lg"
+        >
+          Log Out
+        </span>
+      </div>
       <h1 className="text-center text-3xl font-bold">Dashboard Home</h1>
       <nav className="w-full ">
         <ul className="flex w-full justify-between border-2 ">

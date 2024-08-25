@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { ImCross } from "react-icons/im";
 import { FiLogOut } from "react-icons/fi";
 import { TbHistory } from "react-icons/tb";
-import logo from '../assets/logo.svg'
-import { Link } from 'react-router-dom';
+import logo from "../assets/logo.svg";
+import { Link } from "react-router-dom";
+import { RiCustomerService2Fill } from "react-icons/ri";
 
 const HamburgerMenu = (props) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,33 +28,42 @@ const HamburgerMenu = (props) => {
       {/* Sliding Menu */}
       <div
         className={`fixed top-0 left-0 h-full bg-[#FFFFFF] shadow-lg rounded-r-[30px] text-white w-64 transform ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          isOpen ? "translate-x-0" : "-translate-x-full"
         } transition-transform duration-300 ease-in-out`}
       >
-        
         <button
           className="absolute top-10 right-4 text-[#000000] font-extrabold"
           onClick={toggleMenu}
         >
           <ImCross />
         </button>
-        <img className='m-5 mt-10 w-[150px] ' src={logo}></img>
-       <div className='flex flex-col  items-center mt-10'>
-       
-       <Link to="/history" className=" text-[#242424] m-2 shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]">
-       <TbHistory  className='mr-3'/>
+        <img className="m-5 mt-10 w-[150px] " src={logo}></img>
+        <div className="flex flex-col  items-center mt-10">
+          <Link
+            to="/history"
+            className=" text-[#242424] m-2 shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]"
+          >
+            <TbHistory className="mr-3" />
             History
           </Link>
 
-           <button onClick={props.handleLogOut} className=" text-[#242424] shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]">
-           <FiLogOut className='mr-3'/>
+          <button
+            onClick={props.handleLogOut}
+            className=" text-[#242424] shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]"
+          >
+            <FiLogOut className="mr-3" />
             LogOut
           </button>
-         
-       </div>
+          <a
+            href={`tel:+91 78490 74804`}
+            className=" text-[#242424] shadow-lg pl-9  pr-10 pt-4 pb-2 flex justify-center items-center rounded-[5px]"
+          >
+            <RiCustomerService2Fill className="mr-3" />
+            Help
+          </a>
+        </div>
       </div>
 
-      
       {/* {isOpen && (
         <div
           className="fixed inset-0"
