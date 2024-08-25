@@ -231,6 +231,23 @@ const Register = () => {
                 Log in
               </span>
             </p>
+            <div className="w-full flex flex-wrap px-4 justify-center gap-2 text-gray-500 text-xs">
+              <button onClick={() => navigate("about_us")}>About Us</button>
+              <button onClick={() => navigate("contact_us")}>Contact Us</button>
+              <button onClick={() => navigate("privacy_policy")}>
+                Privacy Policy
+              </button>
+              <button onClick={() => navigate("terms_and_conditions")}>
+                Terms and Conditions
+              </button>
+              <button
+                onClick={() => navigate("cancellation_refund_Policies")}
+                className="flex flex-col justify-center items-center"
+              >
+                <span> Cancellation/Refund Policies</span>
+                <span> </span>
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -258,7 +275,9 @@ const Register = () => {
               <p className="font-light text-sm">Not received OTP yet?</p>
               <p
                 className={`font-light text-sm ${
-                  cooldown > 0 ? "text-gray-500" : "text-purple-700 cursor-pointer"
+                  cooldown > 0
+                    ? "text-gray-500"
+                    : "text-purple-700 cursor-pointer"
                 }`}
                 onClick={() => {
                   if (cooldown === 0) {

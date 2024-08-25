@@ -14,6 +14,11 @@ import ErrorBoundary from "antd/es/alert/ErrorBoundary";
 import AdminLogin from "./components/Admins/AdminLogin";
 import AdminSignup from "./components/Admins/AdminSignup";
 import Dashboard from "./components/Admins/Dashboard";
+import AboutUs from "./components/AboutUs";
+import ContactUs from "./components/ContactUs";
+import PrivacyPolicy from "./components/PrivacyPolicy";
+import TermsAndConditions from "./components/TermsAndConditions";
+import Cancellation from "./components/Cancellation";
 
 function App() {
   return (
@@ -34,6 +39,17 @@ function App() {
             <Route path="/admin" element={<AdminLogin />} />
             {/* <Route path="/admin/signup" element={<AdminSignup />} /> */}
             <Route path="/admin/dashboard" element={<Dashboard />} />
+            <Route path="/about_us" element={<AboutUs />} />
+            <Route path="/contact_us" element={<ContactUs />} />
+            <Route path="/privacy_policy" element={<PrivacyPolicy />} />
+            <Route
+              path="/terms_and_conditions"
+              element={<TermsAndConditions />}
+            />
+            <Route
+              path="/cancellation_refund_Policies"
+              element={<Cancellation />}
+            />
           </Routes>
         </BrowserRouter>
       </ErrorBoundary>

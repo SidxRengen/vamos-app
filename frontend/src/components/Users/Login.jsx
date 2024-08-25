@@ -75,10 +75,31 @@ const Login = () => {
       </div> */}
       <p>
         Don't have an account?{" "}
-        <a href="#" className="text-blue-600" onClick={() => navigate("/register")}>
+        <a
+          href="#"
+          className="text-blue-600"
+          onClick={() => navigate("/register")}
+        >
           Sign up
         </a>
       </p>
+      <div className="w-full flex flex-wrap px-4 justify-center gap-4 text-gray-500 text-xs">
+        <button onClick={() => navigate("about_us")}>About Us</button>
+        <button onClick={() => navigate("contact_us")}>Contact Us</button>
+        <button onClick={() => navigate("privacy_policy")}>
+          Privacy Policy
+        </button>
+        <button onClick={() => navigate("terms_and_conditions")}>
+          Terms and Conditions
+        </button>
+        <button
+          onClick={() => navigate("cancellation_refund_Policies")}
+          className="flex flex-col justify-center items-center"
+        >
+          <span> Cancellation/Refund Policies</span>
+          <span> </span>
+        </button>
+      </div>
     </div>
   );
 };
