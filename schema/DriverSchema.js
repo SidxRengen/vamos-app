@@ -11,7 +11,7 @@ const DriverSchema = new Schema({
   numberOfTrips: { type: Number, default: 0 },
   phoneNumber: { type: String, required: true },
   password: { type: String, required: true },
-  // dailyRunningDuration: { type: Number, default: 0 }, // Store daily running duration
+  // dailyRunningDuration: { type: Number, default: 0 },
 });
 const Driver = mongoose.model("Driver", DriverSchema);
 module.exports = Driver;
