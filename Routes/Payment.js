@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+require("dotenv").config();
 const express = require("express");
 const PaymentRoute = express.Router();
 const Razorpay = require("razorpay");

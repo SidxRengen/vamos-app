@@ -1,5 +1,5 @@
-import dotenv from "dotenv";
-dotenv.config();
+require("dotenv").config();
+
 const express = require("express");
 const Driver = require("../schema/DriverSchema");
 const History = require("../schema/History");

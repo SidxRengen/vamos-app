@@ -1,5 +1,5 @@
-import dotenv from "dotenv";
-dotenv.config();
+require("dotenv").config();
+
 const express = require("express");
 const FromToRoute = express.Router();
 const History = require("../schema/History");

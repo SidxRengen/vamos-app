@@ -1,5 +1,5 @@
-import dotenv from "dotenv";
-dotenv.config();
+require("dotenv").config();
+
 const express = require("express");
 const AdminRoute = express.Router();
 const jwt = require("jsonwebtoken");
