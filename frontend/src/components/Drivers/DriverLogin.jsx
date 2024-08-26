@@ -81,7 +81,7 @@ function DriverLogin() {
       {error && <p className="error-message">{error}</p>}{" "}
       {/* Display error message */}
       <p className="font-thin">or continue with</p>
-      <div className="social-login">
+      {/* <div className="social-login">
         <button>
           <FaFacebook size={30} color="blue" />
         </button>
@@ -91,7 +91,7 @@ function DriverLogin() {
         <button>
           <MdEmail color="black" size={30} />
         </button>
-      </div>
+      </div> */}
       <p>
         Don't have an account?{" "}
         <a href="#" onClick={() => navigate("/driver/signup")}>
