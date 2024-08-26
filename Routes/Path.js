@@ -59,7 +59,7 @@ PathRoute.post("/pending", async (req, res) => {
       }
     }
 
-    const N = 78;
+    const N = 100;
     let certain_limit = 200;
     const inf = 1e18;
     var threshold = 0.618;
@@ -607,7 +607,6 @@ PathRoute.post("/pending", async (req, res) => {
     g[23].push([25, 1]);
     g[25].push([23, 1]);
     //g[11].push([4, 1]);
-    
     g[6].push([79, 1]);
     g[79].push([6, 1]);
     g[79].push([78, 1]);
