@@ -31,10 +31,13 @@ function DriverLogin() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post("http://localhost:5001/drivers/login", {
-        phoneNumber,
-        password,
-      });
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/drivers/login`,
+        {
+          phoneNumber,
+          password,
+        }
+      );
       message.success("Login Successful!");
       const { data } = response;
       localStorage.setItem("token", data.token);

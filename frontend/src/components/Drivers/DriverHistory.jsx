@@ -18,7 +18,7 @@ const DriverHistoryPage = () => {
     };
     try {
       const response = await axios.post(
-        "http://localhost:5001/from-to/driverHistory",
+        `${import.meta.env.VITE_API_URL}/from-to/driverHistory`,
         data
       );
       const formattedData = formatData(response.data);
@@ -82,28 +82,28 @@ const DriverHistoryPage = () => {
             })
             .reverse()
             .map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-lg shadow-md p-4 mb-4 flex justify-between items-center"
-            >
-              <div>
-                <h3 className="text-lg font-semibold">{item?.name}</h3>
-                <p className="text-sm text-gray-500">
-                  From <span className="text-black">{item.from}</span>
-                </p>
-                <p className="text-sm text-gray-500">
-                  To <span className="text-black">{item.to}</span>
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-gray-500">{item.time}</p>
-                <div className="flex items-center justify-end">
-                  <FaUserFriends className="text-gray-500 mr-1" />
-                  <span className="text-sm text-gray-500">{item.peeps}</span>
+              <div
+                key={item.id}
+                className="bg-white rounded-lg shadow-md p-4 mb-4 flex justify-between items-center"
+              >
+                <div>
+                  <h3 className="text-lg font-semibold">{item?.name}</h3>
+                  <p className="text-sm text-gray-500">
+                    From <span className="text-black">{item.from}</span>
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    To <span className="text-black">{item.to}</span>
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-gray-500">{item.time}</p>
+                  <div className="flex items-center justify-end">
+                    <FaUserFriends className="text-gray-500 mr-1" />
+                    <span className="text-sm text-gray-500">{item.peeps}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       ))}
     </div>

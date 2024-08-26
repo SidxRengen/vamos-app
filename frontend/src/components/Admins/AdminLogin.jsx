@@ -24,7 +24,7 @@ const AdminLogin = () => {
     e.preventDefault();
     try {
       const res = await axios.post(
-        "http://localhost:5001/admin/login",
+        `${import.meta.env.VITE_API_URL}/admin/login`,
         formData
       );
 
@@ -35,7 +35,7 @@ const AdminLogin = () => {
       localStorage.setItem("token", token);
 
       message.success("Login successful!");
-      navigate("/admin/dashboard"); 
+      navigate("/admin/dashboard");
     } catch (err) {
       message.error(err.response?.data?.message || "Login failed");
     }

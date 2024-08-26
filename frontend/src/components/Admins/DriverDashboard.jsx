@@ -44,7 +44,7 @@ const DriverDashboard = () => {
     const formattedDate = selectedDate.format("YYYY-MM-DD"); // Format date for API
 
     axios
-      .post("http://localhost:5001/dashboard/drivers/daywise", {
+      .post(`${import.meta.env.VITE_API_URL}/dashboard/drivers/daywise`, {
         date: formattedDate,
       })
       .then((response) => {

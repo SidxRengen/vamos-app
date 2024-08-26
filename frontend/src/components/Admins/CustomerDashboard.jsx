@@ -22,7 +22,7 @@ const CustomerDashboard = () => {
     const fetchUsers = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:5001/dashboard/allUsers"
+          `${import.meta.env.VITE_API_URL}/dashboard/allUsers`
         );
         setUsers(response.data);
       } catch (error) {
@@ -38,7 +38,9 @@ const CustomerDashboard = () => {
       if (!customerId || !startDate) return; // Ensure both customerId and startDate are provided
 
       const response = await axios.get(
-        `http://localhost:5001/dashboard/customers/weekwise/${customerId}`,
+        `${
+          import.meta.env.VITE_API_URL
+        }/dashboard/customers/weekwise/${customerId}`,
         {
           params: { startDate: startDate.format("YYYY-MM-DD") }, // Format date for query
         }

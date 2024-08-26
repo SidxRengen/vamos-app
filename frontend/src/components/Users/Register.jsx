@@ -53,7 +53,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     try {
       console.log(formData);
-      await axios.post("http://localhost:5001/auth/signup", formData);
+      await axios.post(`${import.meta.env.VITE_API_URL}/auth/signup`, formData);
       message.success("Signup successful!");
       navigate("/");
     } catch (err) {
@@ -63,9 +63,12 @@ const Register = () => {
 
   const sendOTP = async () => {
     try {
-      const res = await axios.post("http://localhost:5001/auth/verify-email", {
-        email: formData.email,
-      });
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/auth/verify-email`,
+        {
+          email: formData.email,
+        }
+      );
       message.success("OTP Sent Successfully!");
       setCooldown(60); // Set the cooldown period to 60 seconds
     } catch (error) {
@@ -144,6 +147,7 @@ const Register = () => {
                       <option value="2">2</option>
                       <option value="3">3</option>
                       <option value="4">4</option>
+                      <option value="5">5</option>
                     </select>
                   </div>
                   <div className="flex flex-col w-1/2">

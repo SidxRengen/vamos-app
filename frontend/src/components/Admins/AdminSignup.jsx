@@ -25,7 +25,10 @@ const AdminSignup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:5001/admin/signup", formData);
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/admin/signup`,
+        formData
+      );
       message.success("Admin Signup successful!");
       navigate("/admin");
     } catch (err) {

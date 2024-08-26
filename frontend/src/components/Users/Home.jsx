@@ -42,7 +42,7 @@ function Home() {
     dis: "",
     arrival: "",
   });
-  const [Charges, setCharges] = useState(10);
+  const [Charges, setCharges] = useState(9);
   const [full, setFull] = useState(false);
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
@@ -68,7 +68,7 @@ function Home() {
   const [taxi_location, setTaxi_location] = useState(null);
   const [hisRide, setHisRide] = useState({});
   useEffect(() => {
-    socket.current = io("http://localhost:5001", {
+    socket.current = io(`${import.meta.env.VITE_API_URL}`, {
       path: "/driver/socket.io",
       transports: ["websocket", "polling"],
       withCredentials: true,
@@ -165,7 +165,7 @@ function Home() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5001/path/pending",
+        `${import.meta.env.VITE_API_URL}/path/pending`,
         data
       );
       if (response.status === 300) {
@@ -253,7 +253,7 @@ function Home() {
     }
   };
   const handlePayment = () => {
-    fetch("http://localhost:5001/payment/createOrder", {
+    fetch(`${import.meta.env.VITE_API_URL}/payment/createOrder`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -269,7 +269,7 @@ function Home() {
           name: "Vamos",
           order_id: data.id,
           handler: function (response) {
-            fetch("http://localhost:5001/payment/verifyPayment", {
+            fetch(`${import.meta.env.VITE_API_URL}/payment/verifyPayment`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -572,9 +572,7 @@ function Home() {
                         <span>Call</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <a
-                          href={`tel:+91 78490 74804`}
-                        >
+                        <a href={`tel:+91 78490 74804`}>
                           <RiCustomerService2Fill
                             size={35}
                             className="bg-red-300 h-16 w-16 p-3 rounded-full"

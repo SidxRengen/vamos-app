@@ -30,7 +30,10 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:5001/drivers/signup", formData);
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/drivers/signup`,
+        formData
+      );
       message.success("Signup successful!");
       navigate("/driver");
     } catch (err) {

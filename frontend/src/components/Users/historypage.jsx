@@ -18,7 +18,7 @@ const HistoryPage = () => {
     };
     try {
       const response = await axios.post(
-        "http://localhost:5001/from-to/userHistory",
+        `${import.meta.env.VITE_API_URL}/from-to/userHistory`,
         data
       );
       const formattedData = formatData(response.data);

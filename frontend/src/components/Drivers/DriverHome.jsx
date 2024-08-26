@@ -25,7 +25,7 @@ function DriverHome() {
   };
   useEffect(() => {
     setLoading(true);
-    socket.current = io("http://localhost:5001", {
+    socket.current = io(`${import.meta.env.VITE_API_URL}`, {
       path: "/driver/socket.io",
       transports: ["websocket", "polling"],
       withCredentials: true,
@@ -61,7 +61,7 @@ function DriverHome() {
     const fetchData = async () => {
       try {
         const res = await axios.post(
-          "http://localhost:5001/drivers/is_running",
+          `${import.meta.env.VITE_API_URL}/drivers/is_running`,
           {
             ERickId: localStorage.getItem("id"),
           }
@@ -111,7 +111,7 @@ function DriverHome() {
 
   const onChange = async (checked) => {
     try {
-      await axios.post("http://localhost:5001/drivers/running", {
+      await axios.post(`${import.meta.env.VITE_API_URL}/drivers/running`, {
         ERickId: localStorage.getItem("id"),
         run: checked,
       });
@@ -127,7 +127,7 @@ function DriverHome() {
   };
 
   const handleLogOut = async () => {
-    await axios.post("http://localhost:5001/drivers/running", {
+    await axios.post("${import.meta.env.VITE_API_URL}/drivers/running", {
       ERickId: localStorage.getItem("id"),
       run: false,
     });
@@ -142,10 +142,13 @@ function DriverHome() {
     //   message.warning("Enter OTP of 6 Characters");
     // } else {
     try {
-      const res = await axios.post("http://localhost:5001/path/current", {
-        pendingId: e,
-        otp: otpMap[e],
-      });
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/path/current`,
+        {
+          pendingId: e,
+          otp: otpMap[e],
+        }
+      );
       if (res.status === 200) {
         message.success("Ride Booked!");
       } else {
@@ -160,9 +163,12 @@ function DriverHome() {
   // console.log(loc);
   const handleSubmit = async (e) => {
     try {
-      const res = await axios.post("http://localhost:5001/path/complete", {
-        currentId: e,
-      });
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/path/complete`,
+        {
+          currentId: e,
+        }
+      );
       if (res.status === 200) {
         message.success("Ride Completed!");
       }

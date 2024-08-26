@@ -15,11 +15,11 @@ const Login = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post("http://localhost:5001/auth/login", {
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/login`, {
         email,
         password,
       });
-      message.success("Login Sucessfully!");
+      message.success("Login Successfully!");
       const { data } = response;
       localStorage.setItem("token", data.token);
       localStorage.setItem("id", data.user._id);
