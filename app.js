@@ -59,7 +59,7 @@ const FRONTEND_URL = process.env.FRONTEND_PORT || "http://localhost:5173";
 
 app.use(
   cors({
-    origin: [FRONTEND_URL, "http://localhost:5174"],
+    origin: [FRONTEND_URL, "http://localhost:5173"],
     methods: ["GET", "POST"],
     credentials: true,
   })
@@ -70,7 +70,7 @@ const server = http.createServer(app);
 const io = socketIo(server, {
   path: "/driver/socket.io",
   cors: {
-    origin: [FRONTEND_URL, "http://localhost:5174"],
+    origin: [FRONTEND_URL, "http://localhost:5173"],
     methods: ["GET", "POST"],
     credentials: true,
   },

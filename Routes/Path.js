@@ -670,7 +670,7 @@ PathRoute.post("/pending", async (req, res) => {
     // const driver_details = await Driver.findById(id).populate();
     const response = {
       userId,
-      charge: 10,
+      charge: 9,
       arrival: 2,
       distance: 1,
       driver_details: id,
@@ -682,7 +682,6 @@ PathRoute.post("/pending", async (req, res) => {
     try {
       if (code) {
         const ride = await pendingRides.create(response);
-
         // Populate the 'Driver' field using a separate query
         const populatedRide = await pendingRides
           .findById(ride._id)
