@@ -1164,19 +1164,19 @@ g[65].push([61, 1]);
       res.status(300).send("no taxi available now");
       return;
     }
-    curr.map(async (el) => {
+    curr?.map(async (el) => {
       let a = [];
       a.push(el?.from);
       a.push(el?.to);
-      currrides[rid_array[el?.driver_details?._id]].push(a);
+      currrides[rid_array[el?.driver_details?._id]]?.push(a);
     });
     curr = currrides;
     console.log("curr ", curr);
-    pend.map((el) => {
+    pend?.map((el) => {
       let a = [];
       a.push(el?.from);
       a.push(el?.to);
-      pendrides[rid_array[el?.driver_details?._id]].push(a);
+      pendrides[rid_array[el?.driver_details?._id]]?.push(a);
     });
     pend = pendrides;
     console.log("pend ", pend);
