@@ -274,8 +274,10 @@ PathRoute.post("/pending", async (req, res) => {
         it.push([src, dest]);
       }
     }
-
+    
     function finddest(src, dest, g, curr, pend, loc, n) {
+      ans1.sort();
+      console.log(ans1);
       let same_dest = false;
       let nom = -1;
       let pohoch = 0;
@@ -1194,7 +1196,6 @@ PathRoute.post("/pending", async (req, res) => {
     // loc[2] = 36;
     // loc[3] = 51;
 
-    ans1.sort();
     solve(src, dest, g, curr, runn, pend, rid_loc, vis);
     finddest(src, dest, g, curr, pend, rid_loc, N);
     let id = null;
