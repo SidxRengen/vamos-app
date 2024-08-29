@@ -169,6 +169,7 @@ PathRoute.post("/pending", async (req, res) => {
             //   ab.value = it;
             // }
             var p = [tempp, it];
+            console.log("p: ", p);
             ans1.push(p);
           } else if (pend[it]?.length + curr[it]?.length >= 6) {
             continue;
@@ -184,7 +185,9 @@ PathRoute.post("/pending", async (req, res) => {
                 //   ans.value = dd2;
                 //   ab.value = it;
                 // }
+
                 var p1 = [dd2, it];
+                console.log("p1", p1);
                 ans1.push(p1);
               } else if (!s1.has(u_des)) {
                 let s2 = findE(loc[it], u_des, g, N);
@@ -194,6 +197,7 @@ PathRoute.post("/pending", async (req, res) => {
                   //   ab.value = it;
                   // }
                   var p2 = [dd2, it];
+                  console.log("p2", p2);
                   ans1.push(p2);
                 } else {
                   let dd1 = dij(loc[it], u_des, g, N);
@@ -206,6 +210,7 @@ PathRoute.post("/pending", async (req, res) => {
                     //   ab.value = it;
                     // }
                     var p3 = [dd1 + dd3, it];
+                    console.log("p3", p3);
                     ans1.push(p3);
                   }
                 }
@@ -223,7 +228,9 @@ PathRoute.post("/pending", async (req, res) => {
                 //   ans.value = tempp;
                 //   ab.value = it;
                 // }
+                //dikkat
                 var p4 = [tempp, it];
+                ans1.push(p4);
               } else if (!s1.has(src)) {
                 let primary = dij(loc[it], u_src, g, N);
                 loc[it] = u_src;
@@ -236,6 +243,7 @@ PathRoute.post("/pending", async (req, res) => {
                   //   ab.value = it;
                   // }
                   var p5 = [primary + dd2, it];
+                  console.log("p5", p5);
                   ans1.push(p5);
                 } else if (!s1.has(u_des)) {
                   let s2 = findE(loc[it], u_des, g, N);
@@ -245,12 +253,16 @@ PathRoute.post("/pending", async (req, res) => {
                     //   ab.value = it;
                     // }
                     var p6 = [primary + dd2, it];
+                    console.log("p6", p6);
                     ans1.push(p6);
                   } else {
                     let dd1 = dij(loc[it], u_des, g, N);
                     let dd3 = dij(src, u_des, g, N);
-                    if (dd2 + dd3 - dd1 > certain_limit) continue;
-                    else {
+                    if (dd2 + dd3 - dd1 > certain_limit) {
+                      //dikkat
+                      console.log("continue")
+                      continue;
+                    } else {
                       // if (
                       //   dd2 + primary < ans.value ||
                       //   dd1 + dd3 + primary < ans.value
@@ -260,6 +272,7 @@ PathRoute.post("/pending", async (req, res) => {
                       //   ab.value = it;
                       // }
                       var p7 = [dd2 + primary, it];
+                      console.log("p7", p7);
                       ans1.push(p7);
                     }
                   }
@@ -269,14 +282,15 @@ PathRoute.post("/pending", async (req, res) => {
           }
         }
       }
-      if (number != -1) {
-        let it = pend[number];
-        it.push([src, dest]);
-      }
+      // if (number != -1) {
+      //   let it = pend[number];
+      //   it.push([src, dest]);
+      // }
     }
-    
+
     function finddest(src, dest, g, curr, pend, loc, n) {
-      ans1.sort();
+      console.log(ans1);
+      ans1.sort((a, b) => a[0] - b[0]);
       console.log(ans1);
       let same_dest = false;
       let nom = -1;
