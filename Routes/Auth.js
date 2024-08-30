@@ -89,7 +89,7 @@ AuthRoute.post("/signup", async (req, res) => {
           //   userId: result._id,
           // });
 
-          res.send(result);
+          res.status(200).send(result);
         } catch (error) {
           console.log("error", error);
           res.status(500).send("Internal Server Error");
@@ -207,4 +207,69 @@ AuthRoute.post("/edit/:userID", async (req, res) => {
   }
 }); //ok for now
 
+AuthRoute.post("/verify-otp", async (req, res) => {
+  const { email, otp } = req.body;
+
+  try {
+    // Check if Redis client is connected
+    if (!client.isOpen) {
+      return res.status(401).send("Client Disconnected");
+    }
+
+    // Fetch the OTP stored in Redis
+    const storedOTP = await client.get(`${email}`);
+
+    // Verify the OTP
+    if (parseInt(otp) !== parseInt(storedOTP)) {
+      return res.status(400).send("Invalid OTP");
+    }
+
+    // OTP is valid
+    return res.status(200).send("OTP Verified Successfully");
+  } catch (error) {
+    console.error("Error verifying OTP:", error);
+    res.status(500).send("Internal Server Error");
+  }
+});
+
+AuthRoute.post("/reset-password", async (req, res) => {
+  const { email, newPassword } = req.body;
+
+  try {
+    // Check if Redis client is connected
+    if (!client.isOpen) {
+      return res.status(401).send("Client Disconnected");
+    }
+
+    // // Check if OTP was previously verified (could be implemented via a flag or expiry in Redis)
+    // const otpVerified = await client.get(`${email}-otp-verified`);
+
+    // if (otpVerified !== "true") {
+    //   return res.status(400).send("OTP not verified or expired");
+    // }
+
+    // Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update the user's password in the database
+    const user = await User.findOneAndUpdate(
+      { email },
+      { password: hashedPassword },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).send("User not found");
+    }
+
+    // Delete the OTP verification flag from Redis after successful reset
+    await client.del(`${email}-otp-verified`);
+
+    // Respond with success message
+    return res.status(200).send("Password reset successfully");
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    return res.status(500).send("Internal Server Error");
+  }
+});
 module.exports = AuthRoute;
