@@ -183,5 +183,14 @@ DriverRoute.post("/running", async (req, res) => {
     });
   }
 });
-
+DriverRoute.post("/driver", async (req, res) => {
+  const { id } = req.body;
+  try {
+    const user = await Driver.findById(id);
+    res.status(200).send(user);
+    return;
+  } catch (error) {
+    console.log(error);
+  }
+});
 module.exports = DriverRoute;

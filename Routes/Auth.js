@@ -272,4 +272,15 @@ AuthRoute.post("/reset-password", async (req, res) => {
     return res.status(500).send("Internal Server Error");
   }
 });
+
+AuthRoute.post("/user", async (req, res) => {
+  const { id } = req.body;
+  try {
+    const user = await User.findById(id);
+    res.status(200).send(user);
+    return;
+  } catch (error) {
+    console.log(error);
+  }
+});
 module.exports = AuthRoute;
