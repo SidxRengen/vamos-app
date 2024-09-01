@@ -17,8 +17,9 @@ mongoose
     useNewUrlParser: true,
   })
   .then(() => {
-    // console.log("connected!");
-  });
+    console.log("db connected!");
+  })
+  .catch((err) => console.error("MongoDB connection error:", err));
 const AuthRoute = require("./Routes/Auth");
 const DriverRoute = require("./Routes/Driver");
 const PathRoute = require("./Routes/Path");
@@ -100,7 +101,7 @@ io.on("connection", (socket) => {
       29.86411965, 29.86259293, 29.86442294, 29.86454176, 29.86321104,
       29.86425147, 29.86689942, 29.86469712, 29.86558525, 29.86612319,
       29.86755409, 29.8679147, 29.86850883, 29.86672368, 29.86753963,
-      29.86334029, 29.86595909, 29.86413607, 29.86558264,  29.86502058,
+      29.86334029, 29.86595909, 29.86413607, 29.86558264, 29.86502058,
       29.86383449, 29.86600499, 29.86794874, 29.86819505, 29.86829391,
     ];
 

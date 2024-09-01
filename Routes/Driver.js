@@ -49,6 +49,7 @@ DriverRoute.post("/signup", async (req, res) => {
       numberOfTrips: parseInt(req.body.numberOfTrips),
       phoneNumber: req.body.phoneNumber,
       password: hashedPassword, // Save hashed password
+      UPI_Id: req.body.UPI_Id,
     };
 
     const newDriver = new Driver(DriverJson);
@@ -151,12 +152,10 @@ DriverRoute.post("/is_running", async (req, res) => {
     return res.status(200).json({ response: taxi });
   } catch (error) {
     console.error(error);
-    return res
-      .status(500)
-      .json({
-        response: "An error occurred while updating taxi status.",
-        error: error.message,
-      });
+    return res.status(500).json({
+      response: "An error occurred while updating taxi status.",
+      error: error.message,
+    });
   }
 });
 DriverRoute.post("/running", async (req, res) => {
@@ -178,12 +177,10 @@ DriverRoute.post("/running", async (req, res) => {
       .json({ response: "Taxi status updated successfully." });
   } catch (error) {
     console.error(error);
-    return res
-      .status(500)
-      .json({
-        response: "An error occurred while updating taxi status.",
-        error: error.message,
-      });
+    return res.status(500).json({
+      response: "An error occurred while updating taxi status.",
+      error: error.message,
+    });
   }
 });
 
