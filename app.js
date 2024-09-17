@@ -213,99 +213,99 @@ app.use("/payment", PaymentRoute);
 app.get("/", (req, res) => {
   res.send({ home: "True" }).status(200);
 });
-const GUPSHUP_API_URL = process.env.GUPSHUP_API_URL;
-const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
+// const GUPSHUP_API_URL = process.env.GUPSHUP_API_URL;
+// const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// const razorpay = new Razorpay({
+//   key_id: process.env.RAZORPAY_KEY_ID,
+//   key_secret: process.env.RAZORPAY_KEY_SECRET,
+// });
 
-const sendPaymentLinks = async () => {
-  try {
-    const startOfWeek = new Date();
-    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+// const sendPaymentLinks = async () => {
+//   try {
+//     const startOfWeek = new Date();
+//     startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
 
-    const endOfWeek = new Date();
-    endOfWeek.setDate(endOfWeek.getDate() - endOfWeek.getDay() + 6);
+//     const endOfWeek = new Date();
+//     endOfWeek.setDate(endOfWeek.getDate() - endOfWeek.getDay() + 6);
 
-    // Aggregate rides for the week
-    const weeklyRides = await History.aggregate([
-      {
-        $match: {
-          date: { $gte: startOfWeek, $lte: endOfWeek },
-        },
-      },
-      {
-        $group: {
-          _id: "$userId",
-          totalAmount: { $sum: "$charge" },
-        },
-      },
-    ]);
+//     // Aggregate rides for the week
+//     const weeklyRides = await History.aggregate([
+//       {
+//         $match: {
+//           date: { $gte: startOfWeek, $lte: endOfWeek },
+//         },
+//       },
+//       {
+//         $group: {
+//           _id: "$userId",
+//           totalAmount: { $sum: "$charge" },
+//         },
+//       },
+//     ]);
 
-    for (const ride of weeklyRides) {
-      const userId = ride._id;
-      const totalAmount = ride.totalAmount;
+//     for (const ride of weeklyRides) {
+//       const userId = ride._id;
+//       const totalAmount = ride.totalAmount;
 
-      // Fetch the user's phone number based on userId
-      const user = await User.findById(userId);
-      if (!user || !user.phone) {
-        console.log(`User ${userId} does not have a valid phone number.`);
-        continue;
-      }
-      const userPhoneNumber = user.phone;
+//       // Fetch the user's phone number based on userId
+//       const user = await User.findById(userId);
+//       if (!user || !user.phone) {
+//         console.log(`User ${userId} does not have a valid phone number.`);
+//         continue;
+//       }
+//       const userPhoneNumber = user.phone;
 
-      // Create Razorpay order
-      const razorpayOrder = await razorpay.orders.create({
-        amount: totalAmount * 100,
-        currency: "INR",
-        receipt: `receipt_${userId}_${Date.now()}`,
-      });
+//       // Create Razorpay order
+//       const razorpayOrder = await razorpay.orders.create({
+//         amount: totalAmount * 100,
+//         currency: "INR",
+//         receipt: `receipt_${userId}_${Date.now()}`,
+//       });
 
-      const payment = new Payment({
-        details: userId,
-        orderId: razorpayOrder.id,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        receipt: razorpayOrder.receipt,
-      });
+//       const payment = new Payment({
+//         details: userId,
+//         orderId: razorpayOrder.id,
+//         amount: razorpayOrder.amount,
+//         currency: razorpayOrder.currency,
+//         receipt: razorpayOrder.receipt,
+//       });
 
-      await payment.save();
+//       await payment.save();
 
-      // Send payment link via WhatsApp using Gupshup
-      const message = `Hello, your weekly ride charges are ₹${totalAmount}. Please complete your payment using the following link: ${process.env.PAYMENT_URL}${razorpayOrder.id}`;
+//       // Send payment link via WhatsApp using Gupshup
+//       const message = `Hello, your weekly ride charges are ₹${totalAmount}. Please complete your payment using the following link: ${process.env.PAYMENT_URL}${razorpayOrder.id}`;
 
-      await axios.post(
-        GUPSHUP_API_URL,
-        {
-          sender: process.env.WHATSAPP_SENDER_ID,
-          receiver: userPhoneNumber,
-          message: {
-            type: "text",
-            text: message,
-          },
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${GUPSHUP_API_KEY}`,
-          },
-        }
-      );
+//       await axios.post(
+//         GUPSHUP_API_URL,
+//         {
+//           sender: process.env.WHATSAPP_SENDER_ID,
+//           receiver: userPhoneNumber,
+//           message: {
+//             type: "text",
+//             text: message,
+//           },
+//         },
+//         {
+//           headers: {
+//             "Content-Type": "application/json",
+//             Authorization: `Bearer ${GUPSHUP_API_KEY}`,
+//           },
+//         }
+//       );
 
-      console.log(`Payment link sent to user ${userPhoneNumber}`);
-    }
-  } catch (error) {
-    console.error("Error sending payment links:", error);
-  }
-};
+//       console.log(`Payment link sent to user ${userPhoneNumber}`);
+//     }
+//   } catch (error) {
+//     console.error("Error sending payment links:", error);
+//   }
+// };
 
 // Schedule the task to run every Monday at 00:00
-cron.schedule("0 0 * * 1", () => {
-  console.log("Running weekly payment link function...");
-  sendPaymentLinks();
-});
+// cron.schedule("0 0 * * 1", () => {
+//   console.log("Running weekly payment link function...");
+//   sendPaymentLinks();
+// });
 server.listen(PORT, () => {
   console.log(`WebSocket server running on ws://localhost:${PORT}/socket.io`);
 });

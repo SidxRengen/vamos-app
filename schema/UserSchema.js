@@ -36,6 +36,9 @@ const UserSchema = new Schema({
     type: String,
     required: true,
   },
+  blocked: {
+    type: Boolean,
+  },
 });
 
 // Hash the password before saving the user

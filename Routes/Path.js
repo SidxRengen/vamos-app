@@ -120,11 +120,14 @@ PathRoute.post("/pending", async (req, res) => {
         node = parent[node];
       }
       path.add(source);
-      let rpath = new Set();
-      let rit = path.values();
-      for (let i = 0; i < path.size; i++) {
-        rpath.add(rit.next().value);
-      }
+      let pathArray = Array.from(path);
+      pathArray.reverse();
+      let rpath = new Set(pathArray);
+      // let rit = path.values();
+      // for (let i = 0; i < path.size; i++) {
+      //   rpath.add(rit.next().value);
+      // }
+      // console.log(rpath);
       return rpath;
     }
 
@@ -260,7 +263,7 @@ PathRoute.post("/pending", async (req, res) => {
                     let dd3 = dij(src, u_des, g, N);
                     if (dd2 + dd3 - dd1 > certain_limit) {
                       //dikkat
-                      console.log("continue")
+                      console.log("continue");
                       continue;
                     } else {
                       // if (
@@ -1150,6 +1153,10 @@ PathRoute.post("/pending", async (req, res) => {
     src = from;
     dest = to;
     var viss = [];
+    let distance1 = dij(src, dest, g, N);
+    console.log(distance1);
+    let shortest_path = new Set(findE(src, dest, g, N));
+    shortest_path = Array.from(shortest_path);
     // fill_weight(g, lat, log);
     // bhar(src, g, N, lat, log, viss);
     //   src = parseInt(prompt("Enter source: "));
@@ -1241,10 +1248,13 @@ PathRoute.post("/pending", async (req, res) => {
       if (code) {
         const ride = await pendingRides.create(response);
         // Populate the 'Driver' field using a separate query
+        await ride.save();
         const populatedRide = await pendingRides
           .findById(ride._id)
-          .populate("driver_details");
-        await ride.save();
+          .populate("driver_details")
+          .lean();
+        populatedRide["shortest_path"] = shortest_path;
+        console.log(populatedRide);
         res.send(populatedRide);
       }
     } catch (error) {
