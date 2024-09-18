@@ -152,144 +152,396 @@ PathRoute.post("/pending", async (req, res) => {
       return distTo[destination];
     }
 
-    function solve(src, dest, g, curr, runn, pend, loc, vis) {
+    // function solve(src, dest, g, curr, runn, pend, loc, vis) {
+    //   let q = [];
+    //   for (let i = 0; i < runn?.length; i++) {
+    //     q.push(runn[i]);
+    //   }
+    //   // var ans =1e5;
+    //   while (q?.length > 0) {
+    //     let it = q[0];
+    //     q.shift();
+    //     if (vis[it] == 1) {
+    //       continue;
+    //     } else if (vis[it] == 0) {
+    //       vis[it] = 1;
+    //       if (pend[it]?.length == 0 && curr[it]?.length == 0) {
+    //         let tempp = dij(loc[it], src, g, N);
+    //         // if (ans.value > tempp) {
+    //         //   ans.value = tempp;
+    //         //   ab.value = it;
+    //         // }
+    //         var p = [tempp, it];
+    //         console.log("p: ", p);
+    //         ans1.push(p);
+    //       } else if (pend[it]?.length + curr[it]?.length >= 6) {
+    //         continue;
+    //       } else {
+    //         if (curr[it]?.length > 0 && curr[it]?.length < 4) {
+    //           let t = curr[it];
+    //           let pp = t[0];
+    //           let u_des = pp[1];
+    //           let s1 = findE(loc[it], src, g, N);
+    //           let dd2 = dij(loc[it], src, g, N);
+    //           if (s1.has(u_des)) {
+    //             // if (ans.value > dd2) {
+    //             //   ans.value = dd2;
+    //             //   ab.value = it;
+    //             // }
+
+    //             var p1 = [dd2, it];
+    //             console.log("p1", p1);
+    //             ans1.push(p1);
+    //           } else if (!s1.has(u_des)) {
+    //             let s2 = findE(loc[it], u_des, g, N);
+    //             if (s2.has(src)) {
+    //               // if (ans.value > dd2) {
+    //               //   ans.value = dd2;
+    //               //   ab.value = it;
+    //               // }
+    //               var p2 = [dd2, it];
+    //               console.log("p2", p2);
+    //               ans1.push(p2);
+    //             } else {
+    //               let dd1 = dij(loc[it], u_des, g, N);
+    //               let dd3 = dij(src, u_des, g, N);
+    //               if (dd2 + dd3 - dd1 > certain_limit) {
+    //                 continue;
+    //               } else {
+    //                 // if (dd2 < ans.value || dd1 + dd3 < ans.value) {
+    //                 //   ans.value = dd2;
+    //                 //   ab.value = it;
+    //                 // }
+    //                 var p3 = [dd1 + dd3, it];
+    //                 console.log("p3", p3);
+    //                 ans1.push(p3);
+    //               }
+    //             }
+    //           }
+    //         } else if (curr[it].length == 0) {
+    //           let t = pend[it];
+    //           let pp = t[0];
+    //           t.shift();
+    //           let u_src = pp[0];
+    //           let u_dess = pp[1];
+    //           let s1 = findE(loc[it], u_src, g, N);
+    //           let tempp = dij(loc[it], src, g, N);
+    //           if (s1.has(src)) {
+    //             // if (ans.value > tempp) {
+    //             //   ans.value = tempp;
+    //             //   ab.value = it;
+    //             // }
+    //             //dikkat
+    //             var p4 = [tempp, it];
+    //             ans1.push(p4);
+    //           } else if (!s1.has(src)) {
+    //             let primary = dij(loc[it], u_src, g, N);
+    //             loc[it] = u_src;
+    //             let u_des = u_dess;
+    //             let s1 = findE(loc[it], src, g, N);
+    //             let dd2 = dij(loc[it], src, g, N);
+    //             if (s1.has(u_des)) {
+    //               // if (ans.value > dd2 + primary) {
+    //               //   ans.value = dd2 + primary;
+    //               //   ab.value = it;
+    //               // }
+    //               var p5 = [primary + dd2, it];
+    //               console.log("p5", p5);
+    //               ans1.push(p5);
+    //             } else if (!s1.has(u_des)) {
+    //               let s2 = findE(loc[it], u_des, g, N);
+    //               if (s2.has(src)) {
+    //                 // if (ans.value > dd2 + primary) {
+    //                 //   ans.value = dd2 + primary;
+    //                 //   ab.value = it;
+    //                 // }
+    //                 var p6 = [primary + dd2, it];
+    //                 console.log("p6", p6);
+    //                 ans1.push(p6);
+    //               } else {
+    //                 let dd1 = dij(loc[it], u_des, g, N);
+    //                 let dd3 = dij(src, u_des, g, N);
+    //                 if (dd2 + dd3 - dd1 > certain_limit) {
+    //                   //dikkat
+    //                   console.log("continue");
+    //                   continue;
+    //                 } else {
+    //                   // if (
+    //                   //   dd2 + primary < ans.value ||
+    //                   //   dd1 + dd3 + primary < ans.value
+    //                   // ) {
+    //                   //   ans.value = dd2 + primary;
+
+    //                   //   ab.value = it;
+    //                   // }
+    //                   var p7 = [dd2 + primary, it];
+    //                   console.log("p7", p7);
+    //                   ans1.push(p7);
+    //                 }
+    //               }
+    //             }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }
+    //   // if (number != -1) {
+    //   //   let it = pend[number];
+    //   //   it.push([src, dest]);
+    //   // }
+    // }
+    function hasFrequencyGreaterThanFour(arr) {
+      const frequencyMap = new Map();
+   
+      for (let element of arr) {
+        frequencyMap.set(element, (frequencyMap.get(element) || 0) + 1);
+       
+        // If any frequency becomes greater than 4, return true immediately
+        if (frequencyMap.get(element) > 4) {
+          return true;
+        }
+      }
+  }
+  
+  
+  function checkseatavailability (src, dest, g, curr, pend, loc,it){
+      let s = findE(src, dest, g, N);
+      let s_arr = Array.from(s);
+  
+  
+      for(i=0; i < pend[it]?.length; i++) {
+          let ss1 = findE(pend[it][i][0], pend[it][i][1], g, N);
+          let ss1_arr = Array.from(ss1);
+          s_arr = s_arr.concat(ss1_arr)
+      }
+  
+  
+      for(j=0; j < curr[it]?.length; j++) {
+          let ss2 = findE(loc[it], curr[it][j][1], g, N);
+          let ss2_arr = Array.from(ss2);
+          s_arr = s_arr.concat(ss2_arr)
+      }
+  
+  
+      return !hasFrequencyGreaterThanFour(s_arr);
+  }
+  
+  
+  function find_without_p(src, dest, g, curr, pend, loc,it){
+  
+  
+      let u_des = -1;
+      let dist_ll = -1;
+      for (let j = 0; j < curr[it]?.length; j++){
+          let erikk = curr[it];
+          let jth_person = erikk[j];
+          let dest_jth_person = jth_person[1];
+          let dist_jth_person = dij(loc[it], dest_jth_person, g, N);
+          if (dist_jth_person > dist_ll){
+              dist_ll = dist_jth_person;
+              u_des = dest_jth_person;
+          }
+      }
+  
+  
+      let s1 = findE(loc[it], src, g, N);
+      let s2 = findE(loc[it], u_des, g, N);
+      let dd2 = dij(loc[it], src, g, N);
+  
+  
+      if (s1.has(u_des)) {
+          var p1 = [dd2, it];
+          ans1.push(p1);
+          // continue;
+      }
+      else if (s2.has(src)) {
+          var p2 = [dd2, it];
+          console.log("p2", p2);
+          ans1.push(p2);
+          // continue;
+      }
+      else {
+          let dd1 = dij(loc[it], u_des, g, N);
+          let dd3 = dij(src, u_des, g, N);
+  
+  
+          let l1 = dd1 + dd3 - dd2;
+          let l2 = dd2 + dd3 - dd1;
+         
+          if (l2 < certain_limit) {
+              var p3 = [dd2, it];
+              ans1.push(p3);
+              // continue;
+          } else {
+              var p4 = [dd1 + dd3, it];
+              ans1.push(p4);
+              // continue;
+          }
+      }
+  }
+  
+  
+  function find_with_p(src, dest, g, curr, pend, loc,it){
+      let fl = -1;
+      let dist_fl = 1e7;
+      for (let i = 0; i < curr[it]?.length; i++){
+          let erikk = curr[it];
+          let ith_person = erikk[i];
+          let dest_ith_person = ith_person[1];
+          let dist_ith_person = dij(loc[it], dest_ith_person, g, N);
+          if (dist_ith_person<dist_fl){
+              dist_fl=dist_ith_person;
+              fl = dest_ith_person;
+          }
+      }
+      for (let i = 0; i < pend[it]?.length; i++){
+          let erikk = pend[it];
+          let ith_person = erikk[i];
+          let src_ith_person = ith_person[0];
+          let dist_ith_person = dij(loc[it], src_ith_person, g, N);
+          if (dist_ith_person<dist_fl){
+              dist_fl=dist_ith_person;
+              fl = src_ith_person;
+          }
+      }
+  
+  
+      let ll = -1;
+      let dist_ll = -1;
+      for (let j = 0; j < curr[it]?.length; j++){
+          let erikk = curr[it];
+          let jth_person = erikk[j];
+          let dest_jth_person = jth_person[1];
+          let dist_jth_person = dij(loc[it], dest_jth_person, g, N);
+          if (dist_jth_person > dist_ll){
+              dist_ll = dist_jth_person;
+              ll = dest_jth_person;
+          }
+      }
+      for (let j = 0; j < pend[it]?.length; j++){
+          let erikk = pend[it];
+          let jth_person = erikk[j];
+          let dest_jth_person = jth_person[1];
+          let dist_jth_person = dij(loc[it], dest_jth_person, g, N);
+          if (dist_jth_person > dist_ll){
+              dist_ll = dist_jth_person;
+              ll = dest_jth_person;
+          }
+      }
+  
+  
+      let s1 = findE(loc[it], fl, g, N);
+      let dist_src = dij (loc[it], src, g, N);
+  
+  
+      let s2 = findE(fl, ll, g, N);
+      let dist_fl_src = dij (fl, src, g, N);
+  
+  
+      // let s3 = findE(fl, src, g, N);
+      let dist_fl_ll = dij (fl, ll, g, N);
+      let dist_ll_src = dij (ll, src, g, N);
+  
+  
+      if (s1.has(src)) {
+          var p1 = [dist_src, it];
+          ans1.push(p1);
+          // continue;
+      }
+      else if (s2.has(src)) {
+          var p2 = [dist_fl + dist_fl_src, it];
+          ans1.push(p2);
+          // continue;
+      }
+  
+  
+      // else if (s3.has(ll)) {
+      //     var p3 = [dist_fl + dist_fl_ll + dist_ll_src, it];
+      //     ans1.push(p3);
+      //     // continue;
+      // }
+  
+  
+      else {
+          let l1 = dist_src + dist_fl_src - dist_fl;
+          let l2 = dist_fl_src + dist_ll_src - dist_fl_ll;
+  
+  
+          if (l1 < certain_limit) {
+              var p4 = [dist_src, it];
+              ans1.push(p4);
+              // continue;
+          }
+          else if (l2 < certain_limit) {
+              var p5 = [dist_fl + dist_fl_src, it];
+              ans1.push(p5);
+              // continue;
+          }
+          else {
+              var p6 = [dist_fl + dist_fl_ll + dist_ll_src, it];
+              ans1.push(p6);
+          }
+      }
+  }
+  
+  function solve(src, dest, g, curr, runn, pend, loc, vis) {
       let q = [];
       for (let i = 0; i < runn?.length; i++) {
-        q.push(runn[i]);
+          q.push(runn[i]);
       }
       // var ans =1e5;
       while (q?.length > 0) {
-        let it = q[0];
-        q.shift();
-        if (vis[it] == 1) {
-          continue;
-        } else if (vis[it] == 0) {
-          vis[it] = 1;
-          if (pend[it]?.length == 0 && curr[it]?.length == 0) {
-            let tempp = dij(loc[it], src, g, N);
-            // if (ans.value > tempp) {
-            //   ans.value = tempp;
-            //   ab.value = it;
-            // }
-            var p = [tempp, it];
-            console.log("p: ", p);
-            ans1.push(p);
-          } else if (pend[it]?.length + curr[it]?.length >= 6) {
-            continue;
-          } else {
-            if (curr[it]?.length > 0 && curr[it]?.length < 4) {
-              let t = curr[it];
-              let pp = t[0];
-              let u_des = pp[1];
-              let s1 = findE(loc[it], src, g, N);
-              let dd2 = dij(loc[it], src, g, N);
-              if (s1.has(u_des)) {
-                // if (ans.value > dd2) {
-                //   ans.value = dd2;
-                //   ab.value = it;
-                // }
-
-                var p1 = [dd2, it];
-                console.log("p1", p1);
-                ans1.push(p1);
-              } else if (!s1.has(u_des)) {
-                let s2 = findE(loc[it], u_des, g, N);
-                if (s2.has(src)) {
-                  // if (ans.value > dd2) {
-                  //   ans.value = dd2;
-                  //   ab.value = it;
-                  // }
-                  var p2 = [dd2, it];
-                  console.log("p2", p2);
-                  ans1.push(p2);
-                } else {
-                  let dd1 = dij(loc[it], u_des, g, N);
-                  let dd3 = dij(src, u_des, g, N);
-                  if (dd2 + dd3 - dd1 > certain_limit) {
-                    continue;
-                  } else {
-                    // if (dd2 < ans.value || dd1 + dd3 < ans.value) {
-                    //   ans.value = dd2;
-                    //   ab.value = it;
-                    // }
-                    var p3 = [dd1 + dd3, it];
-                    console.log("p3", p3);
-                    ans1.push(p3);
-                  }
-                }
-              }
-            } else if (curr[it].length == 0) {
-              let t = pend[it];
-              let pp = t[0];
-              t.shift();
-              let u_src = pp[0];
-              let u_dess = pp[1];
-              let s1 = findE(loc[it], u_src, g, N);
-              let tempp = dij(loc[it], src, g, N);
-              if (s1.has(src)) {
-                // if (ans.value > tempp) {
-                //   ans.value = tempp;
-                //   ab.value = it;
-                // }
-                //dikkat
-                var p4 = [tempp, it];
-                ans1.push(p4);
-              } else if (!s1.has(src)) {
-                let primary = dij(loc[it], u_src, g, N);
-                loc[it] = u_src;
-                let u_des = u_dess;
-                let s1 = findE(loc[it], src, g, N);
-                let dd2 = dij(loc[it], src, g, N);
-                if (s1.has(u_des)) {
-                  // if (ans.value > dd2 + primary) {
-                  //   ans.value = dd2 + primary;
-                  //   ab.value = it;
-                  // }
-                  var p5 = [primary + dd2, it];
-                  console.log("p5", p5);
-                  ans1.push(p5);
-                } else if (!s1.has(u_des)) {
-                  let s2 = findE(loc[it], u_des, g, N);
-                  if (s2.has(src)) {
-                    // if (ans.value > dd2 + primary) {
-                    //   ans.value = dd2 + primary;
-                    //   ab.value = it;
-                    // }
-                    var p6 = [primary + dd2, it];
-                    console.log("p6", p6);
-                    ans1.push(p6);
-                  } else {
-                    let dd1 = dij(loc[it], u_des, g, N);
-                    let dd3 = dij(src, u_des, g, N);
-                    if (dd2 + dd3 - dd1 > certain_limit) {
-                      //dikkat
-                      console.log("continue");
-                      continue;
-                    } else {
-                      // if (
-                      //   dd2 + primary < ans.value ||
-                      //   dd1 + dd3 + primary < ans.value
-                      // ) {
-                      //   ans.value = dd2 + primary;
-
-                      //   ab.value = it;
-                      // }
-                      var p7 = [dd2 + primary, it];
-                      console.log("p7", p7);
-                      ans1.push(p7);
-                    }
-                  }
-                }
-              }
-            }
+          let it = q[0];
+          q.shift();
+          if (vis[it] == 1) {
+              continue;
           }
-        }
+          else if (vis[it] == 0) {
+              vis[it] = 1;
+              if (curr[it]?.length == 0) {
+                  if (pend[it]?.length == 0){
+                      let tempp = dij(loc[it], src, g, N);
+                      var p = [tempp, it];
+                      ans1.push(p);
+                  }
+                  else if (pend[it]?.length < 4){
+                      find_with_p(src, dest, g, curr, pend, loc,it);
+                  }
+                  else if (pend[it]?.length >= 4){
+                      if (checkseatavailability(src, dest, g, curr, pend, loc,it)){
+                           find_with_p(src, dest, g, curr, pend, loc,it);
+                      }
+                  }
+              }
+              else if (curr[it]?.length < 4) {
+                  if (pend[it]?.length == 0){
+                      find_without_p(src, dest, g, curr, pend, loc,it);
+                  }
+                  if (curr[it]?.length + pend[it]?.length < 4){
+                       find_with_p(src, dest, g, curr, pend, loc,it);
+                  }
+                  if (curr[it]?.length + pend[it]?.length >= 4){
+                      if (checkseatavailability(src, dest, g, curr, pend, loc,it)){
+                           find_with_p(src, dest, g, curr, pend, loc,it);
+                      }
+                  }
+                 
+              }
+              else if (curr[it]?.length == 4){
+                  if (pend[it]?.length == 0){
+                      if (checkseatavailability(src, dest, g, curr, pend, loc,it)){
+                          find_without_p(src, dest, g, curr, pend, loc,it);
+                      }
+                  }
+                  if (pend[it]?.length > 0){
+                      if (checkseatavailability(src, dest, g, curr, pend, loc,it)){
+                           find_with_p(src, dest, g, curr, pend, loc,it);
+                      }
+                  }
+              }
+          }
       }
-      // if (number != -1) {
-      //   let it = pend[number];
-      //   it.push([src, dest]);
-      // }
-    }
+  }  
 
     function finddest(src, dest, g, curr, pend, loc, n) {
       console.log(ans1);

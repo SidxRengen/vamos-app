@@ -1,79 +1,137 @@
 require("dotenv").config();
 const express = require("express");
 const PaymentRoute = express.Router();
-const Razorpay = require("razorpay");
 const crypto = require("crypto");
+const axios = require("axios");
 const Payment = require("../schema/PaymentSchema");
+const User = require("../schema/UserSchema");
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-
+const PHONEPE_MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
+const PHONEPE_MERCHANT_KEY = process.env.PHONEPE_MERCHANT_KEY;
+const SALT_KEY = process.env.SALT_KEY;
+const PHONEPE_BASE_URL = "https://api.phonepe.com/apis/hermes";
+const FRONTEND_PORT = process.env.FRONTEND_PORT;
+// Function to create the payment order
 const createOrder = async (req, res) => {
   const { user_id, charge } = req.body;
 
   try {
-    if (!user_id) {  
-      res.status(400).send("Invalid user!");
-      return;
+    if (!user_id || !charge) {
+      return res.status(400).json({ error: "Invalid input!" });
     }
+    const user = await User.findById(user_id);
+    const merchantTransactionId = crypto.randomBytes(10).toString("hex");
 
-    const razorpayOrder = await razorpay.orders.create({
-      amount: charge,
-      currency: "INR",
-      receipt: crypto.randomBytes(10).toString("hex"),
-    });
+    const data = {
+      merchantId: PHONEPE_MERCHANT_ID,
+      merchantTransactionId,
+      merchantUserId: user_id,
+      name: user.username,
+      amount: charge, // Ensure this is in paise, not rupees (PhonePe expects amounts in paise)
+      redirectUrl: `${FRONTEND_PORT}/home?id=${merchantTransactionId}`,
+      redirectMode: "POST",
+      mobileNumber: user.phone,
+      paymentInstrument: {
+        type: "PAY_PAGE",
+      },
+    };
 
+    const payloadString = JSON.stringify(data);
+    const payloadBase64 = Buffer.from(payloadString).toString("base64");
+    const stringToHash = payloadBase64 + "/pg/v1/pay" + SALT_KEY;
+    const sha256 = crypto.createHash("sha256").update(stringToHash).digest("hex");
+    const checksum = `${sha256}###1`;
+
+    const options = {
+      method: "POST",
+      url: `${PHONEPE_BASE_URL}/pg/v1/pay`,
+      headers: {
+        accept: "application/json",
+        "Content-Type": "application/json",
+        "X-VERIFY": checksum,
+      },
+      data: {
+        request: payloadBase64,
+      },
+    };
+
+    // Make the API call to PhonePe
+    const phonePeOrderResponse = await axios.request(options);
+
+    // Save the payment details to the database
     const payment = new Payment({
       details: user_id,
-      orderId: razorpayOrder.id,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
-      receipt: razorpayOrder.receipt,
+      orderId: merchantTransactionId,
+      amount: charge,
+      currency: "INR",
       status: "created",
     });
 
     await payment.save();
-    res.json({
-      id: payment.orderId,
-      currency: payment.currency,
-      amount: payment.amount,
-    });
+
+    const paymentUrl = phonePeOrderResponse?.data?.data?.instrumentResponse?.redirectInfo?.url;
+
+    if (paymentUrl) {
+      return res.json({
+        paymentUrl, 
+        orderId: merchantTransactionId,
+      });
+    } else {
+      return res.status(400).json({ error: "Failed to get payment URL from PhonePe" });
+    }
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Error creating order:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 };
 
+
+// Function to verify payment status
 const verifyPayment = async (req, res) => {
-  const { orderId, paymentId, signature } = req.body;
+  const { orderId } = req.body;
 
-  const generatedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-    .update(`${orderId}|${paymentId}`)
-    .digest("hex");
+  try {
+    // Construct the string to hash as specified in the API documentation
+    const stringToHash = `/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}` + SALT_KEY;
+    const sha256 = crypto.createHash("sha256").update(stringToHash).digest("hex");
+    const checksum = `${sha256}###1`; // Append key index
 
-  if (generatedSignature === signature) {
-    try {
+    const options = {
+      method: "GET",
+      url: `${PHONEPE_BASE_URL}/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}`,
+      headers: {
+        accept: "application/json",
+        "Content-Type": "application/json",
+        "X-VERIFY": checksum,
+        "X-MERCHANT-ID": PHONEPE_MERCHANT_ID,
+      },
+    };
+
+    // Check payment status
+    const phonePeVerifyResponse = await axios.request(options);
+
+    if (phonePeVerifyResponse.data.code === "PAYMENT_SUCCESS") {
       const payment = await Payment.findOne({ orderId });
 
       if (!payment) {
         return res.status(404).json({ error: "Payment record not found" });
       }
 
-      payment.status = "completed"; 
+      payment.status = "completed";
       await payment.save();
-
       res.status(200).json({ success: true });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
+    } else {
+      await updatePaymentStatus(orderId, "failed");
+      res.status(400).json({ error: "Payment failed or invalid" });
     }
-  } else {
-    await updatePaymentStatus(orderId, "failed");
-    res.status(400).json({ error: "Invalid signature" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: error.message });
   }
 };
 
+
+// Helper function to update the payment status in the database
 const updatePaymentStatus = async (orderId, status) => {
   try {
     const payment = await Payment.findOne({ orderId });
@@ -87,7 +145,10 @@ const updatePaymentStatus = async (orderId, status) => {
   }
 };
 
+// Route to create an order
 PaymentRoute.post("/createOrder", createOrder);
+
+// Route to verify a payment
 PaymentRoute.post("/verifyPayment", verifyPayment);
 
 module.exports = PaymentRoute;

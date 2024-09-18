@@ -17,10 +17,6 @@ const PaymentSchema = new Schema({
     type: String,
     required: true,
   },
-  receipt: {
-    type: String,
-    required: true,
-  },
   status: {
     type: String,
     enum: ["created", "paid", "failed", "cancelled"],
