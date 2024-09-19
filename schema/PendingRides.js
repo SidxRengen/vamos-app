@@ -34,6 +34,9 @@ const PendingRides = new Schema({
   otp: {
     type: String,
   },
+  shortest_path: {
+    type: Array,
+  },
 });
 
 const pendingRides = mongoose.model("PendingRides", PendingRides);

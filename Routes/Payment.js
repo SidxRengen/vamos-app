@@ -7,7 +7,6 @@ const Payment = require("../schema/PaymentSchema");
 const User = require("../schema/UserSchema");
 
 const PHONEPE_MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
-const PHONEPE_MERCHANT_KEY = process.env.PHONEPE_MERCHANT_KEY;
 const SALT_KEY = process.env.SALT_KEY;
 const PHONEPE_BASE_URL = "https://api.phonepe.com/apis/hermes";
 const FRONTEND_PORT = process.env.FRONTEND_PORT;
