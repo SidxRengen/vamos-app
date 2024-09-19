@@ -141,7 +141,7 @@ const verifyPayment = async (req, res) => {
         return res.status(404).json({ error: "Payment record not found" });
       }
 
-      payment.status = "completed";
+      payment.status = "paid";
       await payment.save();
       res.status(200).json({ success: true });
     } else {
