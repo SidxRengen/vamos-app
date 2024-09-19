@@ -9,7 +9,7 @@ const User = require("../schema/UserSchema");
 const PHONEPE_MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
 const SALT_KEY = process.env.SALT_KEY;
 const PHONEPE_BASE_URL = "https://api.phonepe.com/apis/hermes";
-const FRONTEND_PORT = process.env.FRONTEND_PORT || 'http://localhost:3000'; // Default fallback to localhost
+const FRONTEND_PORT = process.env.FRONTEND_PORT || "http://localhost:3000"; // Default fallback to localhost
 
 // Function to create the payment order
 const createOrder = async (req, res) => {
@@ -19,7 +19,7 @@ const createOrder = async (req, res) => {
     if (!user_id || !charge) {
       return res.status(400).json({ error: "Invalid input!" });
     }
-    
+
     // Ensure amount is in paise
     const amountInPaise = charge * 100;
 
@@ -35,9 +35,9 @@ const createOrder = async (req, res) => {
       merchantTransactionId,
       merchantUserId: user_id,
       name: user.username,
-      amount: amountInPaise, 
+      amount: amountInPaise,
       redirectUrl: `${FRONTEND_PORT}/home?id=${merchantTransactionId}`,
-      redirectMode: "GET", 
+      redirectMode: "GET",
       mobileNumber: user.phone,
       paymentInstrument: {
         type: "PAY_PAGE",
@@ -47,7 +47,10 @@ const createOrder = async (req, res) => {
     const payloadString = JSON.stringify(data);
     const payloadBase64 = Buffer.from(payloadString).toString("base64");
     const stringToHash = payloadBase64 + "/pg/v1/pay" + SALT_KEY;
-    const sha256 = crypto.createHash("sha256").update(stringToHash).digest("hex");
+    const sha256 = crypto
+      .createHash("sha256")
+      .update(stringToHash)
+      .digest("hex");
     const checksum = `${sha256}###1`;
 
     const options = {
@@ -77,22 +80,24 @@ const createOrder = async (req, res) => {
 
     await payment.save();
 
-    const paymentUrl = phonePeOrderResponse?.data?.data?.instrumentResponse?.redirectInfo?.url;
+    const paymentUrl =
+      phonePeOrderResponse?.data?.data?.instrumentResponse?.redirectInfo?.url;
 
     if (paymentUrl) {
       return res.json({
-        paymentUrl, 
+        paymentUrl,
         orderId: merchantTransactionId,
       });
     } else {
-      return res.status(400).json({ error: "Failed to get payment URL from PhonePe" });
+      return res
+        .status(400)
+        .json({ error: "Failed to get payment URL from PhonePe" });
     }
   } catch (error) {
     console.error("Error creating order:", error.message);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
-
 
 // Function to verify payment status
 const verifyPayment = async (req, res) => {
@@ -104,8 +109,12 @@ const verifyPayment = async (req, res) => {
 
   try {
     // Construct the string to hash as specified in the API documentation
-    const stringToHash = `/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}` + SALT_KEY;
-    const sha256 = crypto.createHash("sha256").update(stringToHash).digest("hex");
+    const stringToHash =
+      `/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}` + SALT_KEY;
+    const sha256 = crypto
+      .createHash("sha256")
+      .update(stringToHash)
+      .digest("hex");
     const checksum = `${sha256}###1`; // Append key index
 
     const options = {
@@ -122,7 +131,7 @@ const verifyPayment = async (req, res) => {
     // Check payment status with PhonePe
     const phonePeVerifyResponse = await axios.request(options);
 
-    console.log('PhonePe verification response:', phonePeVerifyResponse.data);
+    console.log("PhonePe verification response:", phonePeVerifyResponse.data);
 
     if (phonePeVerifyResponse.data.code === "PAYMENT_SUCCESS") {
       const payment = await Payment.findOne({ orderId });
@@ -141,10 +150,9 @@ const verifyPayment = async (req, res) => {
     }
   } catch (error) {
     console.error("Error during payment verification:", error.message);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: error });
   }
 };
-
 
 // Helper function to update the payment status in the database
 const updatePaymentStatus = async (orderId, status) => {
