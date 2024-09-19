@@ -9,7 +9,8 @@ const User = require("../schema/UserSchema");
 const PHONEPE_MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
 const SALT_KEY = process.env.SALT_KEY;
 const PHONEPE_BASE_URL = "https://api.phonepe.com/apis/hermes";
-const FRONTEND_PORT = process.env.FRONTEND_PORT;
+const FRONTEND_PORT = process.env.FRONTEND_PORT || 'http://localhost:3000'; // Default fallback to localhost
+
 // Function to create the payment order
 const createOrder = async (req, res) => {
   const { user_id, charge } = req.body;
@@ -18,7 +19,15 @@ const createOrder = async (req, res) => {
     if (!user_id || !charge) {
       return res.status(400).json({ error: "Invalid input!" });
     }
+    
+    // Ensure amount is in paise
+    const amountInPaise = charge * 100;
+
     const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
     const merchantTransactionId = crypto.randomBytes(10).toString("hex");
 
     const data = {
@@ -26,9 +35,9 @@ const createOrder = async (req, res) => {
       merchantTransactionId,
       merchantUserId: user_id,
       name: user.username,
-      amount: charge, // Ensure this is in paise, not rupees (PhonePe expects amounts in paise)
+      amount: amountInPaise, 
       redirectUrl: `${FRONTEND_PORT}/home?id=${merchantTransactionId}`,
-      redirectMode: "POST",
+      redirectMode: "GET", 
       mobileNumber: user.phone,
       paymentInstrument: {
         type: "PAY_PAGE",
@@ -61,7 +70,7 @@ const createOrder = async (req, res) => {
     const payment = new Payment({
       details: user_id,
       orderId: merchantTransactionId,
-      amount: charge,
+      amount: amountInPaise,
       currency: "INR",
       status: "created",
     });
@@ -89,6 +98,10 @@ const createOrder = async (req, res) => {
 const verifyPayment = async (req, res) => {
   const { orderId } = req.body;
 
+  if (!orderId) {
+    return res.status(400).json({ error: "Order ID is required" });
+  }
+
   try {
     // Construct the string to hash as specified in the API documentation
     const stringToHash = `/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}` + SALT_KEY;
@@ -106,13 +119,16 @@ const verifyPayment = async (req, res) => {
       },
     };
 
-    // Check payment status
+    // Check payment status with PhonePe
     const phonePeVerifyResponse = await axios.request(options);
+
+    console.log('PhonePe verification response:', phonePeVerifyResponse.data);
 
     if (phonePeVerifyResponse.data.code === "PAYMENT_SUCCESS") {
       const payment = await Payment.findOne({ orderId });
 
       if (!payment) {
+        console.error("Payment record not found for orderId:", orderId);
         return res.status(404).json({ error: "Payment record not found" });
       }
 
@@ -124,8 +140,8 @@ const verifyPayment = async (req, res) => {
       res.status(400).json({ error: "Payment failed or invalid" });
     }
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: error.message });
+    console.error("Error during payment verification:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 };
 
