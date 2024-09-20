@@ -52,7 +52,6 @@ const sendVerificationEmail = (email, verificationCode) => {
     }
   });
 };
-
 AuthRoute.post("/signup", async (req, res) => {
   const {
     username,
@@ -85,23 +84,19 @@ AuthRoute.post("/signup", async (req, res) => {
             password,
           });
 
-          // await History.create({
-          //   userId: result._id,
-          // });
-
-          res.status(200).send(result);
+          res.status(200).json({ message: "Signup successful", user: result });
         } catch (error) {
           console.log("error", error);
-          res.status(500).send("Internal Server Error");
+          res.status(500).json({ message: "Internal Server Error" });
         }
       } else {
-        res.status(400).send("User already exists");
+        res.status(400).json({ message: "User already exists" });
       }
     } else {
-      res.status(404).send("Wrong OTP");
+      res.status(404).json({ message: "Wrong OTP" });
     }
   } else {
-    res.status(401).send("Client Disconnected");
+    res.status(401).json({ message: "Client Disconnected" });
   }
 });
 
