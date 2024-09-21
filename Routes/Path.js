@@ -61,7 +61,7 @@ PathRoute.post("/pending", async (req, res) => {
     }
 
     const N = 100;
-    let certain_limit = 100;
+    let certain_limit = 200;
     const inf = 1e18;
     // var threshold = 0.618;
     let number = -1;
@@ -400,14 +400,14 @@ PathRoute.post("/pending", async (req, res) => {
       let s2 = findE(loc[it], u_des, g, N);
       let dist_src = dij(loc[it], src, g, N);
 
+      let dist_dest = dij(loc[it], dest, g, N);
+      let dist_udes_dest = dij(u_des, dest, g, N);
+
       function if_dest_has_to_be_dropped_on_the_way() {
         if (s2.has(dest)) {
           let a = dist_src_dest;
           return a;
         }
-
-        let dist_dest = dij(loc[it], dest, g, N);
-        let dist_udes_dest = dij(u_des, dest, g, N);
 
         let l1 = dist_dest + dist_udes_dest - dist_udes;
 
@@ -701,10 +701,10 @@ PathRoute.post("/pending", async (req, res) => {
             if (pend[it]?.length == 0) {
               find_without_p(src, dest, g, curr, pend, loc, it);
             }
-            if (curr[it]?.length + pend[it]?.length < 4) {
+            else if (curr[it]?.length + pend[it]?.length < 4) {
               find_with_p(src, dest, g, curr, pend, loc, it);
             }
-            if (curr[it]?.length + pend[it]?.length >= 4) {
+            else if (curr[it]?.length + pend[it]?.length >= 4) {
               if (checkseatavailability(src, dest, g, curr, pend, loc, it)) {
                 find_with_p(src, dest, g, curr, pend, loc, it);
               }
@@ -715,7 +715,7 @@ PathRoute.post("/pending", async (req, res) => {
                 find_without_p(src, dest, g, curr, pend, loc, it);
               }
             }
-            if (pend[it]?.length > 0) {
+            else if (pend[it]?.length > 0) {
               if (checkseatavailability(src, dest, g, curr, pend, loc, it)) {
                 find_with_p(src, dest, g, curr, pend, loc, it);
               }
