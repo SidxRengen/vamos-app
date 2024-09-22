@@ -12,6 +12,7 @@ const DriverSchema = new Schema({
   phoneNumber: { type: String, required: true },
   password: { type: String, required: true },
   UPI_Id: { type: String, required: true },
+  language: { type: String, default: "english" },
   // dailyRunningDuration: { type: Number, default: 0 },
 });
 const Driver = mongoose.model("Driver", DriverSchema);

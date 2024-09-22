@@ -193,4 +193,29 @@ DriverRoute.post("/driver", async (req, res) => {
     console.log(error);
   }
 });
+DriverRoute.post("/lang", async (req, res) => {
+  const { id, lang } = req.body;
+
+  // Check if the necessary fields are present
+  if (!id || !lang) {
+    return res.status(400).json({ error: "Driver ID and language are required." });
+  }
+
+  try {
+    const user = await Driver.findById(id);
+
+    if (!user) {
+      return res.status(404).json({ error: "Driver not found." });
+    }
+
+    user.language = lang;
+    
+    await user.save();
+
+    res.status(200).json({ message: "Language updated successfully.", user });
+  } catch (error) {
+    console.error("Error updating language:", error);
+    res.status(500).json({ error: "Internal server error." });
+  }
+});
 module.exports = DriverRoute;
