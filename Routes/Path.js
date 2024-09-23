@@ -1930,7 +1930,7 @@ PathRoute.post("/pending", async (req, res) => {
     // const driver_details = await Driver.findById(id).populate();
     const response = {
       userId,
-      charge: 7,
+      charge: 9,
       arrival: arrive * 0.001 * 0.05 * 60,
       distance: d * 0.001,
       driver_details: id,
