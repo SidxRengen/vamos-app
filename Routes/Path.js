@@ -25,7 +25,7 @@ PathRoute.get("/pending", async (req, res) => {
 //create pending
 PathRoute.post("/pending", async (req, res) => {
   try {
-    const { from, to, userId } = await req.body;
+    const { from, to, userId, peeps } = await req.body;
     const secret = speakeasy.generateSecret({ length: 20 });
     const code = speakeasy.totp({
       secret: secret.base32,
@@ -347,67 +347,62 @@ PathRoute.post("/pending", async (req, res) => {
 
     function hasFrequencyGreaterThanFour(arr) {
       const frequencyMap = new Map();
-  
-  
+
       for (let element of arr) {
         frequencyMap.set(element, (frequencyMap.get(element) || 0) + 1);
-  
-  
+
         // If any frequency becomes greater than 4, return true immediately
         if (frequencyMap.get(element) > 4) {
           return true;
         }
       }
     }
-  
-  
-    function checkseatavailability(src, dest, g, curr, pend, loc, it, num_people) {
+
+    function checkseatavailability(
+      src,
+      dest,
+      g,
+      curr,
+      pend,
+      loc,
+      it,
+      num_people
+    ) {
       let s = findE(src, dest, g, N);
       let sd_arr = Array.from(s);
-  
-  
+
       let s_arr = sd_arr;
-  
-  
-      for (i = 1; i < num_people; i++){
-          s_arr = s_arr.concat(sd_arr);
+
+      for (i = 1; i < num_people; i++) {
+        s_arr = s_arr.concat(sd_arr);
       }
-  
-  
-  
-  
+
       for (i = 0; i < pend[it]?.length; i++) {
         let ss1 = findE(pend[it][i][0], pend[it][i][1], g, N);
         let ss1_arr = Array.from(ss1);
-        if (src == pend[it][i][1]){
+        if (src == pend[it][i][1]) {
           ss1_arr.pop();
-        }
-        else if (dest == pend[it][i][0]){
+        } else if (dest == pend[it][i][0]) {
           ss1_arr.shift();
         }
         s_arr = s_arr.concat(ss1_arr);
       }
-  
-  
+
       for (j = 0; j < curr[it]?.length; j++) {
         let ss2 = findE(loc[it], curr[it][j][1], g, N);
         let ss2_arr = Array.from(ss2);
-  
-  
-        if (src == curr[it][j][1]){
+
+        if (src == curr[it][j][1]) {
           ss2_arr.pop();
-        }
-        else if (dest == loc[it]){
+        } else if (dest == loc[it]) {
           ss2_arr.shift();
         }
         s_arr = s_arr.concat(ss2_arr);
       }
-  
-  
+
       return !hasFrequencyGreaterThanFour(s_arr);
     }
-  
-  
+
     function find_without_p(src, dest, g, curr, pend, loc, it) {
       let u_des = -1;
       let dist_udes = -1;
@@ -421,34 +416,27 @@ PathRoute.post("/pending", async (req, res) => {
           u_des = dest_jth_person;
         }
       }
-  
-  
+
       let dist_src_dest = dij(src, dest, g, N);
       let dist_src_udes = dij(src, u_des, g, N);
-  
-  
+
       let s = findE(src, dest, g, N);
-  
-  
+
       // let s1 = findE(loc[it], src, g, N);
       let s2 = findE(loc[it], u_des, g, N);
       let dist_src = dij(loc[it], src, g, N);
-  
-  
+
       let dist_dest = dij(loc[it], dest, g, N);
       let dist_udes_dest = dij(u_des, dest, g, N);
-  
-  
+
       function if_dest_has_to_be_dropped_on_the_way() {
         if (s2.has(dest)) {
           let a = dist_src_dest;
           return a;
         }
-  
-  
+
         let l1 = dist_dest + dist_udes_dest - dist_udes;
-  
-  
+
         if (l1 < certain_limit) {
           let b = dist_src_dest;
           return b;
@@ -457,15 +445,13 @@ PathRoute.post("/pending", async (req, res) => {
           return c;
         }
       }
-  
-  
+
       // if (s1.has(u_des)) {
       //     if (checkDirection(s, s1)){
       //         var p1 = [dist_udes + dist_src_udes + if_dest_has_to_be_dropped_on_the_way(), it];
       //         ans1.push(p1);
       //     }
-  
-  
+
       //     // continue;
       // }
       if (s2.has(src)) {
@@ -480,14 +466,12 @@ PathRoute.post("/pending", async (req, res) => {
           var p2 = [dist_src + (dist_src_udes + dist_udes_dest), it, dist_src];
           ans1.push(p2);
         }
-  
-  
+
         // continue;
       } else {
         // let l1 = dist_udes + dist_src_udes - dist_src;
         let l2 = dist_src + dist_src_udes - dist_udes;
-  
-  
+
         if (l2 < certain_limit) {
           if (checkDirection(s, s2)) {
             var p3 = [
@@ -504,8 +488,7 @@ PathRoute.post("/pending", async (req, res) => {
             ];
             ans1.push(p3);
           }
-  
-  
+
           // continue;
         } else {
           var p4 = [
@@ -518,8 +501,7 @@ PathRoute.post("/pending", async (req, res) => {
         }
       }
     }
-  
-  
+
     function find_with_p(src, dest, g, curr, pend, loc, it) {
       let fl = -1;
       let dist_fl = 1e7;
@@ -543,8 +525,7 @@ PathRoute.post("/pending", async (req, res) => {
           fl = src_ith_person;
         }
       }
-  
-  
+
       let ll = -1;
       let dist_ll = -1;
       for (let j = 0; j < curr[it]?.length; j++) {
@@ -567,30 +548,24 @@ PathRoute.post("/pending", async (req, res) => {
           ll = dest_jth_person;
         }
       }
-  
-  
+
       let s = findE(src, dest, g, N);
-  
-  
+
       let s1 = findE(loc[it], fl, g, N);
       let dist_src = dij(loc[it], src, g, N);
-  
-  
+
       let s2 = findE(fl, ll, g, N);
       let dist_fl_src = dij(fl, src, g, N);
-  
-  
+
       // let s3 = findE(fl, src, g, N);
       let dist_fl_ll = dij(fl, ll, g, N);
       let dist_ll_src = dij(ll, src, g, N);
-  
-  
+
       dist_src_dest = dij(src, dest, g, N);
       dist_dest = dij(loc[it], dest, g, N);
       dist_fl_dest = dij(fl, dest, g, N);
       dist_ll_dest = dij(ll, dest, g, N);
-  
-  
+
       function if_dest_has_to_be_dropped_on_the_way(src_kaha_pe) {
         if (s1.has(dest)) {
           let a = dist_src_dest;
@@ -603,12 +578,10 @@ PathRoute.post("/pending", async (req, res) => {
           }
           return b;
         }
-  
-  
+
         d1 = dist_dest + dist_fl_dest - dist_fl;
         d2 = dist_fl_dest + dist_ll_dest - dist_fl_ll;
-  
-  
+
         if (d1 < certain_limit) {
           let c = dist_src_dest;
           return c;
@@ -628,8 +601,7 @@ PathRoute.post("/pending", async (req, res) => {
           return f;
         }
       }
-  
-  
+
       if (s1.has(src)) {
         if (checkDirection(s, s1)) {
           var p1 = [
@@ -646,8 +618,7 @@ PathRoute.post("/pending", async (req, res) => {
           ];
           ans1.push(p1);
         }
-  
-  
+
         // continue;
       } else if (s2.has(src)) {
         if (checkDirection(s, s2)) {
@@ -665,12 +636,10 @@ PathRoute.post("/pending", async (req, res) => {
           ];
           ans1.push(p2);
         }
-  
-  
+
         // continue;
       }
-  
-  
+
       // else if (s3.has(ll)) {
       //     var p3 = [dist_fl + dist_fl_ll + dist_ll_src, it];
       //     ans1.push(p3);
@@ -679,8 +648,7 @@ PathRoute.post("/pending", async (req, res) => {
       else {
         let l1 = dist_src + dist_fl_src - dist_fl;
         let l2 = dist_fl_src + dist_ll_src - dist_fl_ll;
-  
-  
+
         if (l1 < certain_limit) {
           if (checkDirection(s, s1)) {
             var p4 = [
@@ -697,8 +665,7 @@ PathRoute.post("/pending", async (req, res) => {
             ];
             ans1.push(p4);
           }
-  
-  
+
           // continue;
         } else if (l2 < certain_limit) {
           if (checkDirection(s, s2)) {
@@ -716,8 +683,7 @@ PathRoute.post("/pending", async (req, res) => {
             ];
             ans1.push(p5);
           }
-  
-  
+
           // continue;
         } else {
           var p6 = [
@@ -729,8 +695,7 @@ PathRoute.post("/pending", async (req, res) => {
         }
       }
     }
-  
-  
+
     function solve(src, dest, g, curr, runn, pend, loc, vis, num_people) {
       let q = [];
       for (let i = 0; i < runn?.length; i++) {
@@ -748,58 +713,128 @@ PathRoute.post("/pending", async (req, res) => {
             if (pend[it]?.length == 0) {
               let dist_src = dij(loc[it], src, g, N);
               let dist_src_dest = dij(src, dest, g, N);
-  
-  
+
               var p = [dist_src + dist_src_dest, it, dist_src];
               ans1.push(p);
             } else if (pend[it]?.length < 4) {
-                  if(checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)){
-                      find_with_p(src, dest, g, curr, pend, loc, it);
-                  };
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
+                find_with_p(src, dest, g, curr, pend, loc, it);
+              }
             } else if (pend[it]?.length >= 4) {
-                  if (checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)) {
-                      find_with_p(src, dest, g, curr, pend, loc, it);
-                  }
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
+                find_with_p(src, dest, g, curr, pend, loc, it);
+              }
             }
           } else if (curr[it]?.length < 4) {
             if (pend[it]?.length == 0) {
-              if(checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)){
-                  find_without_p(src, dest, g, curr, pend, loc, it);
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
+                find_without_p(src, dest, g, curr, pend, loc, it);
               }
-            }
-            else if (curr[it]?.length + pend[it]?.length < 4) {
-              if(checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)){
-                  find_with_p(src, dest, g, curr, pend, loc, it);
-               }
+            } else if (curr[it]?.length + pend[it]?.length < 4) {
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
+                find_with_p(src, dest, g, curr, pend, loc, it);
               }
-            else if (curr[it]?.length + pend[it]?.length >= 4) {
-              if (checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)) {
+            } else if (curr[it]?.length + pend[it]?.length >= 4) {
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
                 find_with_p(src, dest, g, curr, pend, loc, it);
               }
             }
           } else if (curr[it]?.length == 4) {
             if (pend[it]?.length == 0) {
-              if (checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)) {
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
                 find_without_p(src, dest, g, curr, pend, loc, it);
               }
-            }
-            else if (pend[it]?.length > 0) {
-              if (checkseatavailability(src, dest, g, curr, pend, loc, it, num_people)) {
+            } else if (pend[it]?.length > 0) {
+              if (
+                checkseatavailability(
+                  src,
+                  dest,
+                  g,
+                  curr,
+                  pend,
+                  loc,
+                  it,
+                  num_people
+                )
+              ) {
                 find_with_p(src, dest, g, curr, pend, loc, it);
               }
             }
           }
         }
       }
-  
-  
+
       ans1.sort((a, b) => a[0] - b[0]);
       console.log(ans1);
       number = ans1[0][1];
       arrive = ans1[0][2];
     }
-  
-  
 
     // function finddest(src, dest, g, curr, pend, loc, n) {
     //   console.log(ans1);
@@ -1981,7 +2016,7 @@ PathRoute.post("/pending", async (req, res) => {
     // loc[2] = 36;
     // loc[3] = 51;
 
-    solve(src, dest, g, curr, runn, pend, rid_loc, vis, 1);
+    solve(src, dest, g, curr, runn, pend, rid_loc, vis, peeps);
     // finddest(src, dest, g, curr, pend, rid_loc, N);
     let id = null;
 
@@ -2008,6 +2043,7 @@ PathRoute.post("/pending", async (req, res) => {
       otp: code,
       from,
       to,
+      peeps: peeps,
       shortest_path: arr,
       date: new Date(),
     };
@@ -2068,6 +2104,7 @@ PathRoute.post("/current", async (req, res) => {
         pend_id: pendingId,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
+        peeps: ride.peeps,
         otp: otp,
         from: ride.from,
         to: ride.to,
@@ -2114,12 +2151,15 @@ PathRoute.post("/complete", async (req, res) => {
         charge: ride.charge,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
+        peeps: ride.peeps,
         otp: ride.otp,
         from: ride.from,
         to: ride.to,
         date: new Date(),
       };
-
+      const user = await User.findById(ride.userId);
+      user.blocked = false;
+      await user.save();
       const curHis = await History.create(response);
       const populatedRide = await History.findById(curHis._id).populate(
         "driver_details"
