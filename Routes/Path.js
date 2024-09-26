@@ -1987,18 +1987,22 @@ PathRoute.post("/pending", async (req, res) => {
       return;
     }
     curr?.map(async (el) => {
-      let a = [];
-      a.push(el?.from);
-      a.push(el?.to);
-      currrides[rid_array[el?.driver_details?._id]]?.push(a);
+      for (let i = 0; i < el?.peeps; i++) {
+        let a = [];
+        a.push(el?.from);
+        a.push(el?.to);
+        currrides[rid_array[el?.driver_details?._id]]?.push(a);
+      }
     });
     curr = currrides;
     console.log("curr ", curr);
     pend?.map((el) => {
-      let a = [];
-      a.push(el?.from);
-      a.push(el?.to);
-      pendrides[rid_array[el?.driver_details?._id]]?.push(a);
+      for (let i = 0; i < el?.peeps; i++) {
+        let a = [];
+        a.push(el?.from);
+        a.push(el?.to);
+        pendrides[rid_array[el?.driver_details?._id]]?.push(a);
+      }
     });
     pend = pendrides;
     console.log("pend ", pend);
