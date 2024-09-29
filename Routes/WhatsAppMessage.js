@@ -86,43 +86,35 @@ const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
 const sendWhatsAppMessage = (phoneNumber, message) => {
   const url = `https://api.gupshup.io/sm/api/v1/msg`;
   const headers = {
-    apikey: GUPSHUP_API_KEY, // Ensure this is defined in your environment
+    apikey: GUPSHUP_API_KEY,
     "Content-Type": "application/x-www-form-urlencoded",
   };
 
-  // If your source number is static, you can leave it as is. 
-  const data = `channel=whatsapp&source=${15557113097}&destination=${phoneNumber}&message=${encodeURIComponent(
+  const data = `channel=whatsapp&source=15557113097&destination=${phoneNumber}&message=${encodeURIComponent(
     message
   )}&src.name=VAMOS MOBILITY`;
 
-  // Return axios POST request to send the message
   return axios.post(url, data, { headers });
 };
 
-// Webhook to handle incoming WhatsApp messages
+// Webhook to receive Gupshup messages
 const webhook = async (req, res) => {
+  // Acknowledge the request immediately with HTTP success (2xx)
+  res.sendStatus(200);
+
   try {
     const message = req.body;
-
     const phoneNumber = message.sender.phone;
     const text = message.message.text;
 
-    // Process the ride booking request
-    const rideDetails = parseMessageForRide(text); // Ensure this function is defined
-
-    // Call your backend booking system to process the ride request
-    const response = await bookRide(phoneNumber, rideDetails); // Ensure this function is defined
+    // Process the ride booking request asynchronously
+    const rideDetails = parseMessageForRide(text);  // Extract ride details from the message text
+    const response = await bookRide(phoneNumber, rideDetails);  // Call backend system to book the ride
 
     // Respond to WhatsApp user via Gupshup API
     await sendWhatsAppMessage(phoneNumber, `Your ride has been booked: ${response}`);
-
-    // Respond to Gupshup webhook with success
-    res.sendStatus(200);
   } catch (error) {
-    console.error("Error handling webhook:", error);
-
-    // Respond with 500 status code if there's an error
-    res.sendStatus(500);
+    console.error('Error processing the webhook:', error);
   }
 };
 
