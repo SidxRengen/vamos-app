@@ -34,6 +34,7 @@ const cron = require("node-cron");
 const Razorpay = require("razorpay");
 const Payment = require("./schema/PaymentSchema");
 const User = require("./schema/UserSchema");
+const { WhatsAppMessage } = require("./Routes/WhatsAppMessage");
 
 // app.use(cookieParser());
 // app.use(session({
@@ -215,6 +216,7 @@ app.use("/drivers", DriverRoute);
 app.use("/path", PathRoute);
 app.use("/admin", AdminRoute);
 app.use("/dashboard", DashboardRoute);
+app.use("/whatsapp", WhatsAppMessage);
 app.use("/payment", PaymentRoute);
 
 app.get("/", (req, res) => {
