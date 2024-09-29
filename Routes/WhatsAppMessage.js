@@ -1,6 +1,6 @@
 require("dotenv").config();
 const express = require("express");
-// const axios = require("axios");
+const axios = require("axios");
 // const History = require("../schema/History");
 // const Payment = require("../schema/PaymentSchema");
 const WhatsAppMessage = express.Router();
@@ -82,37 +82,50 @@ const GUPSHUP_API_KEY = process.env.GUPSHUP_API_KEY;
 //     console.error("Error sending payment links:", error);
 //   }
 // };
+// Function to send WhatsApp message via Gupshup API
 const sendWhatsAppMessage = (phoneNumber, message) => {
   const url = `https://api.gupshup.io/sm/api/v1/msg`;
   const headers = {
-    apikey: GUPSHUP_API_KEY,
+    apikey: GUPSHUP_API_KEY, // Ensure this is defined in your environment
     "Content-Type": "application/x-www-form-urlencoded",
   };
 
+  // If your source number is static, you can leave it as is. 
   const data = `channel=whatsapp&source=${15557113097}&destination=${phoneNumber}&message=${encodeURIComponent(
     message
-  )}&src.name=VAMOS MOBILTY`;
+  )}&src.name=VAMOS MOBILITY`;
 
+  // Return axios POST request to send the message
   return axios.post(url, data, { headers });
 };
 
-const webhook = async () => {
-  const message = req.body;
+// Webhook to handle incoming WhatsApp messages
+const webhook = async (req, res) => {
+  try {
+    const message = req.body;
 
-  const phoneNumber = message.sender.phone;
-  const text = message.message.text;
+    const phoneNumber = message.sender.phone;
+    const text = message.message.text;
 
-  // Process the ride booking request
-  const rideDetails = parseMessageForRide(text); // Function to extract ride info
+    // Process the ride booking request
+    const rideDetails = parseMessageForRide(text); // Ensure this function is defined
 
-  // Call your backend booking system to process the ride request
-  bookRide(phoneNumber, rideDetails).then((response) => {
+    // Call your backend booking system to process the ride request
+    const response = await bookRide(phoneNumber, rideDetails); // Ensure this function is defined
+
     // Respond to WhatsApp user via Gupshup API
-    sendWhatsAppMessage(phoneNumber, `Your ride has been booked: ${response}`);
-  });
+    await sendWhatsAppMessage(phoneNumber, `Your ride has been booked: ${response}`);
 
-  // Respond to Gupshup
-  res.sendStatus(200);
+    // Respond to Gupshup webhook with success
+    res.sendStatus(200);
+  } catch (error) {
+    console.error("Error handling webhook:", error);
+
+    // Respond with 500 status code if there's an error
+    res.sendStatus(500);
+  }
 };
+
+// Route to handle webhook for incoming WhatsApp messages
 WhatsAppMessage.post("/webhook", webhook);
 module.exports = { WhatsAppMessage };

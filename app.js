@@ -61,7 +61,7 @@ const FRONTEND_URL = process.env.FRONTEND_PORT || "http://localhost:5173";
 
 app.use(
   cors({
-    origin: [FRONTEND_URL, "http://localhost:5173"],
+    origin: [FRONTEND_URL, "http://localhost:5173","https://api.gupshup.io"],
     methods: ["GET", "POST"],
     credentials: true,
   })
