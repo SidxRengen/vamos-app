@@ -25,13 +25,21 @@ PathRoute.get("/pending", async (req, res) => {
 //create pending
 PathRoute.post("/pending", async (req, res) => {
   try {
-    const { from, to, userId, peeps } = await req.body;
+    const { from, to, userId, peeps, PhoneNumber } = await req.body;
     const secret = speakeasy.generateSecret({ length: 20 });
     const code = speakeasy.totp({
       secret: secret.base32,
       encoding: "base32",
     });
     //algo
+    if (PhoneNumber) { 
+      const reqPhone = await User.findOne({ phone: PhoneNumber });
+      if(!reqPhone){
+        return res
+        .status(400)
+        .send({ response: "Phone Number not registered to any account" });
+      }
+    }
 
     class PriorityQueue {
       constructor() {
