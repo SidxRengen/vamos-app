@@ -44,7 +44,7 @@ DriverRoute.post("/signup", async (req, res) => {
     const DriverJson = {
       name: req.body.name,
       ERickNumber: parseInt(req.body.ERickNumber),
-      vehicleRegistrationNumber: parseInt(req.body.vehicleRegistrationNumber),
+      vehicleRegistrationNumber: req.body.vehicleRegistrationNumber,
       rating: parseInt(req.body.rating),
       numberOfTrips: parseInt(req.body.numberOfTrips),
       phoneNumber: req.body.phoneNumber,

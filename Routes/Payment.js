@@ -9,7 +9,7 @@ const User = require("../schema/UserSchema");
 const PHONEPE_MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
 const SALT_KEY = process.env.SALT_KEY;
 const PHONEPE_BASE_URL = "https://api.phonepe.com/apis/hermes";
-const FRONTEND_PORT = process.env.FRONTEND_PORT || "http://localhost:3000"; // Default fallback to localhost
+const FRONTEND_PORT = process.env.FRONTEND_PORT || "http://localhost:3000"; 
 
 // Function to create the payment order
 const createOrder = async (req, res) => {
@@ -108,7 +108,6 @@ const verifyPayment = async (req, res) => {
   }
 
   try {
-    // Construct the string to hash as specified in the API documentation
     const stringToHash =
       `/pg/v1/status/${PHONEPE_MERCHANT_ID}/${orderId}` + SALT_KEY;
     const sha256 = crypto

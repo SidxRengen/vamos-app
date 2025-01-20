@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
 const taxiLocationSchema = new mongoose.Schema({
-  ERickId: { type: String, required: true }, //_id of driverSchema
+  ERickId: { type: Schema.Types.ObjectId, ref: "Driver", required: true }, //_id of driverSchema
   loc: { type: Number },
   lat: { type: Number },
   long: { type: Number },
