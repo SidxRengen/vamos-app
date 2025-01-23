@@ -18,6 +18,10 @@ const BookingSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: "Driver",
   },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
 });
 const Booking = mongoose.model("Booking", BookingSchema);
 module.exports = Booking;

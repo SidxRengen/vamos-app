@@ -41,7 +41,7 @@ BookingRoute.post("/Booking", async (req, res) => {
 
 BookingRoute.get("/Bookings", async (req, res) => {
   try {
-    const customers = await Booking.find().populate("driver_details");
+    const customers = await Booking.find().populate("driver_details")?.sort({ createdAt: -1 });
     res.status(200).json(customers);
   } catch (err) {
     res

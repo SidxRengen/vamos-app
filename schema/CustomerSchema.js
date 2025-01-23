@@ -8,6 +8,8 @@ const CustomerSchema = new Schema({
   ShopName: { type: String, required: true },
   Address: { type: String, required: true },
   ride: { type: String, required: true },
+  lat: { type: String },
+  long: { type: String },
 });
 const Customer = mongoose.model("Customer", CustomerSchema);
 module.exports = Customer;
