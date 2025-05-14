@@ -17,7 +17,7 @@ const HamburgerMenu = (props) => {
     <div className="absolute left-[2vw] top-[2vh] z-[10000]">
       {/* Hamburger Icon */}
       <button
-        className="flex bg-[#FFFFFF] flex-col rounded-[10px] shadow-lg  justify-center w-12 h-12 focus:outline-none"
+        className="flex bg-[#FFFFFF] flex-col rounded-[10px] shadow-lg justify-center w-12 h-12 focus:outline-none"
         onClick={toggleMenu}
       >
         <div className="w-4 h-0.5 bg-black mb-1 ml-2.5 rounded-[5px]"></div>

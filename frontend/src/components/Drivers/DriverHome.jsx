@@ -82,7 +82,7 @@ function DriverHome() {
 
   useEffect(() => {
     if (loc) {
-      const intervalId = setInterval(sendLocation, 5000); // Send location every 5 seconds
+      const intervalId = setInterval(sendLocation, 5000);
       return () => clearInterval(intervalId);
     }
   }, [loc]);
@@ -98,7 +98,7 @@ function DriverHome() {
             longitude: position.coords.longitude,
           };
           socket.current.emit("data", data);
-          // console.log("Location sent:", data);
+          console.log("Location sent:", data);
         },
         (error) => {
           console.error("Error getting location:", error);
@@ -127,10 +127,14 @@ function DriverHome() {
   };
 
   const handleLogOut = async () => {
-    await axios.post("${import.meta.env.VITE_API_URL}/drivers/running", {
-      ERickId: localStorage.getItem("id"),
-      run: false,
-    });
+    try {
+      await axios.post("${import.meta.env.VITE_API_URL}/drivers/running", {
+        ERickId: localStorage.getItem("id"),
+        run: false,
+      });
+    } catch (error) {
+      console.log(error);
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("id");
     message.success("Log Out Successfully!");
@@ -209,7 +213,7 @@ function DriverHome() {
                   {current_rides
                     ?.filter((item) => {
                       return (
-                        item?.driver_details === localStorage.getItem("id")
+                        item?.driver_details?._id === localStorage.getItem("id")
                       );
                     })
                     ?.map((item) => {
@@ -280,7 +284,7 @@ function DriverHome() {
                   {pending_rides
                     ?.filter((item) => {
                       return (
-                        item?.driver_details === localStorage.getItem("id")
+                        item?.driver_details?._id === localStorage.getItem("id")
                       );
                     })
                     ?.map((item) => {

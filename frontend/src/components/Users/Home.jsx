@@ -85,14 +85,20 @@ function Home() {
         setRide_complete(true);
       }
     });
+    // In your socket.io taxi_location handler:
     socket.current.on("taxi_location", async (rides) => {
       if (driver) {
         const ride = await rides?.find((item) => {
           return item?.ERickId === ride_details?.driver_details._id;
         });
-        //console.log(ride.lat);
-        var points = [ride?.lat, ride?.long];
-        setTaxi_location(points);
+
+        // Validate and format the location
+        if (ride?.lat && ride?.long) {
+          console.log("YES", ride);
+          setTaxi_location([Number(ride.lat), Number(ride.long)]);
+        } else {
+          setTaxi_location(null);
+        }
       }
     });
     // const storedPickup = localStorage.getItem("pickup")
@@ -293,7 +299,7 @@ function Home() {
       <HamburgerMenu handleLogOut={handleLogOut} />
       {ride_complete ? (
         <div className="flex flex-col w-full h-full items-center pt-40 gap-10">
-          <img src={logo} alt="" />
+          <img src={logo} alt="" className="m-5 mt-10 w-[150px] " />
           <div className="w-5/6 flex flex-col  bg-blue-600 p-3 rounded-lg">
             <div>
               <span className="text-white text-lg">Ride Complete</span>
@@ -519,7 +525,12 @@ function Home() {
                       <div className="flex flex-col items-center">
                         {" "}
                         <span className="text-gray-500">Distance</span>
-                        <span>{ride_details?.dis} km</span>
+                        <span>
+                          {ride_details?.dis
+                            ? parseFloat(ride_details.dis).toFixed(2)
+                            : "N/A"}{" "}
+                          km
+                        </span>
                       </div>
                       <div className="flex flex-col items-center">
                         {" "}
@@ -529,7 +540,13 @@ function Home() {
                       <div className="flex flex-col items-center">
                         {" "}
                         <span className="text-gray-500">Arrival</span>
-                        <span>{ride_details?.arrival} minutes</span>
+                        <span>
+                          {" "}
+                          {ride_details?.arrival
+                            ? parseFloat(ride_details?.arrival).toFixed(2)
+                            : "N/A"}{" "}
+                          minutes
+                        </span>
                       </div>
                     </div>
                     <div className="h-1/3 flex items-center justify-between mb-2  border-t-2 ">

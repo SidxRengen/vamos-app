@@ -17,25 +17,33 @@ function Map({ dropoff, pickup, taxi_location, driver }) {
 
   useEffect(() => {
     const findLocation = (locationName) => {
+      if (!locationName) return null;
       const location = MapData.find((item) => item.name === locationName);
       return location ? [location.lat, location.long] : null;
     };
 
     const newDriverPosition = findLocation(pickup);
-    if (newDriverPosition) {
-      setDriverPosition(newDriverPosition);
-    }
+    setDriverPosition(newDriverPosition);
 
     const newUserPosition = findLocation(dropoff);
-    if (newUserPosition) {
-      setUserPosition(newUserPosition);
-    }
-    if (taxi_location) {
+    setUserPosition(newUserPosition);
+
+    console.log(taxi);
+    if (
+      taxi_location &&
+      Array.isArray(taxi_location) &&
+      taxi_location.length === 2
+    ) {
       setTaxi(taxi_location);
+    } else {
+      setTaxi(null);
     }
   }, [pickup, dropoff, taxi_location]);
 
-  // Function to convert react-icons to leaflet icon
+  if (!centerPosition || centerPosition.some((coord) => coord === undefined)) {
+    return <div>Loading map...</div>;
+  }
+
   const createCustomIcon = (icon, color) => {
     const iconMarkup = renderToStaticMarkup(
       <div style={{ color, fontSize: "24px" }}>{icon}</div>

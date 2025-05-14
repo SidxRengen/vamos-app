@@ -4,24 +4,11 @@ const AuthRoute = express.Router();
 const nodemailer = require("nodemailer");
 const User = require("../schema/UserSchema");
 const History = require("../schema/History");
-const { createClient } = require("redis");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-//connecting to local redis for now
-const client = createClient({
-  password: `${process.env.REDIS_PASS}`,
-  socket: {
-    host: `${process.env.REDIS_ENDPOINT}`,
-    port: process.env.REDIS_PORT,
-  },
-});
-
-client.on("error", (err) => console.log("Redis Client Error", err));
-
-client.connect().then(() => {
-  console.log("connected!");
-});
+// In-memory storage for OTPs
+const otpStorage = {};
 
 const generateVerificationCode = () => {
   //generating a 4 digit code
@@ -52,6 +39,7 @@ const sendVerificationEmail = (email, verificationCode) => {
     }
   });
 };
+
 AuthRoute.post("/signup", async (req, res) => {
   const {
     username,
@@ -64,78 +52,37 @@ AuthRoute.post("/signup", async (req, res) => {
     otp,
     password,
   } = req.body;
-  let verificationOTP;
 
-  if (client.isOpen) {
-    verificationOTP = await client.get(`${email}`);
+  const verificationOTP = otpStorage[email];
 
-    if (parseInt(otp) === parseInt(verificationOTP)) {
-      const isUserExist = await User.findOne({ email });
-      if (!isUserExist) {
-        try {
-          const result = await User.create({
-            username,
-            email,
-            enrollment,
-            phone,
-            year,
-            branch,
-            degree,
-            password,
-          });
+  if (parseInt(otp) === parseInt(verificationOTP)) {
+    const isUserExist = await User.findOne({ email });
+    if (!isUserExist) {
+      try {
+        const result = await User.create({
+          username,
+          email,
+          enrollment,
+          phone,
+          year,
+          branch,
+          degree,
+          password,
+        });
 
-          res.status(200).json({ message: "Signup successful", user: result });
-        } catch (error) {
-          console.log("error", error);
-          res.status(500).json({ message: "Internal Server Error" });
-        }
-      } else {
-        res.status(400).json({ message: "User already exists" });
+        res.status(200).json({ message: "Signup successful", user: result });
+      } catch (error) {
+        console.log("error", error);
+        res.status(500).json({ message: "Internal Server Error" });
       }
     } else {
-      res.status(404).json({ message: "Wrong OTP" });
+      res.status(400).json({ message: "User already exists" });
     }
   } else {
-    res.status(401).json({ message: "Client Disconnected" });
+    res.status(404).json({ message: "Wrong OTP" });
   }
 });
 
-// AuthRoute.post("/login", async (req, res) => {
-//   const { email, otp, password } = req.body;
-//   let verificationOTP;
-
-//   try {
-//     if (client.isOpen) {
-//       verificationOTP = await client.get(`${email}`);
-
-//       if (parseInt(otp) === parseInt(verificationOTP)) {
-//         try {
-//           const user = await User.findOne({ email });
-//           if (!user) {
-//             res.status(401).send("User not found");
-//           } else {
-//             const isMatch = await bcrypt.compare(password, user.password);
-//             if (isMatch) {
-//               res.status(200).send(user);
-//             } else {
-//               res.status(401).send("Incorrect password");
-//             }
-//           }
-//         } catch (error) {
-//           console.log("error: ", error);
-//           res.status(500).send("Internal Server Error");
-//         }
-//       } else {
-//         res.status(401).send("Wrong OTP");
-//       }
-//     } else {
-//       res.status(401).send("Client Disconnected");
-//     }
-//   } catch (err) {
-//     console.log(err);
-//     res.status(500).send("Internal Server Error");
-//   }
-// });
 AuthRoute.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
@@ -166,13 +113,16 @@ AuthRoute.post("/verify-email", async (req, res) => {
   const verificationCode = generateVerificationCode();
   sendVerificationEmail(email, verificationCode);
   try {
-    await client.set(`${email}`, verificationCode);
+    otpStorage[email] = verificationCode;
+    // Set a timeout to clear the OTP after 10 minutes (600000 ms)
+    setTimeout(() => {
+      delete otpStorage[email];
+    }, 600000);
     res.sendStatus(200);
   } catch (err) {
     res.send({ error: err });
   }
-  // await client.disconnect();
-}); //ok
+});
 
 AuthRoute.post("/edit/:userID", async (req, res) => {
   const userID = req.params.userID;
@@ -200,22 +150,17 @@ AuthRoute.post("/edit/:userID", async (req, res) => {
     console.error(error);
     res.status(500).json({ error: "Server error" });
   }
-}); //ok for now
+});
 
 AuthRoute.post("/verify-otp", async (req, res) => {
   const { email, otp } = req.body;
 
   try {
-    // Check if Redis client is connected
-    if (!client.isOpen) {
-      return res.status(401).send("Client Disconnected");
-    }
-
-    // Fetch the OTP stored in Redis
-    const storedOTP = await client.get(`${email}`);
+    // Fetch the OTP stored in memory
+    const storedOTP = otpStorage[email];
 
     // Verify the OTP
-    if (parseInt(otp) !== parseInt(storedOTP)) {
+    if (!storedOTP || parseInt(otp) !== parseInt(storedOTP)) {
       return res.status(400).send("Invalid OTP");
     }
 
@@ -231,18 +176,6 @@ AuthRoute.post("/reset-password", async (req, res) => {
   const { email, newPassword } = req.body;
 
   try {
-    // Check if Redis client is connected
-    if (!client.isOpen) {
-      return res.status(401).send("Client Disconnected");
-    }
-
-    // // Check if OTP was previously verified (could be implemented via a flag or expiry in Redis)
-    // const otpVerified = await client.get(`${email}-otp-verified`);
-
-    // if (otpVerified !== "true") {
-    //   return res.status(400).send("OTP not verified or expired");
-    // }
-
     // Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
@@ -257,8 +190,8 @@ AuthRoute.post("/reset-password", async (req, res) => {
       return res.status(404).send("User not found");
     }
 
-    // Delete the OTP verification flag from Redis after successful reset
-    await client.del(`${email}-otp-verified`);
+    // Delete the OTP from memory after successful reset
+    delete otpStorage[email];
 
     // Respond with success message
     return res.status(200).send("Password reset successfully");
@@ -278,4 +211,5 @@ AuthRoute.post("/user", async (req, res) => {
     console.log(error);
   }
 });
+
 module.exports = AuthRoute;
