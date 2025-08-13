@@ -55,20 +55,6 @@ app.use(
 );
 
 
-app.use('/roorkee', (req, res) => {
-  const destBase = 'https://roorkee-subscription-landing-page.vercel.app';
-
-  // req.originalUrl contains the full path+query (e.g. "/roorkee/foo?x=1")
-  // remove the leading '/roorkee' so trailing path/query are preserved
-  let suffix = req.originalUrl.replace(/^\/roorkee/, '');
-  if (!suffix) suffix = '/'; // ensure at least a trailing slash
-
-  const destination = `${destBase}${suffix}`;
-  // 301 permanent redirect for SEO (use 302 if it's temporary)
-  return res.redirect(301, destination);
-});
-
-
 const server = http.createServer(app);
 
 const io = socketIo(server, {
