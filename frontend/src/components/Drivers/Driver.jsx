@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "../../styles/Login.css";
 import "../../App.css";
 import logo from "../../assets/logo.svg";
@@ -14,6 +14,7 @@ const Register = () => {
     rating: 5,
     numberOfTrips: 0,
     phoneNumber: "",
+    UPI_Id: "",
     password: "",
   });
 
@@ -29,10 +30,25 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const driverNumber = Number(formData.ERickNumber);
+
+    if (!Number.isInteger(driverNumber) || driverNumber <= 0) {
+      message.warning("Please enter a valid e-rickshaw number");
+      return;
+    }
+
+    if (!formData.UPI_Id.trim()) {
+      message.warning("Please enter UPI ID");
+      return;
+    }
+
     try {
       await axios.post(
         `${import.meta.env.VITE_API_URL}/drivers/signup`,
-        formData
+        {
+          ...formData,
+          ERickNumber: driverNumber,
+        }
       );
       message.success("Signup successful!");
       navigate("/driver");
@@ -59,7 +75,7 @@ const Register = () => {
           required
         />
         <input
-          type="text"
+          type="number"
           className="h-10 border-2 p-2"
           placeholder="ERick Number"
           name="ERickNumber"
@@ -73,6 +89,15 @@ const Register = () => {
           placeholder="Vehicle Registration Number"
           name="vehicleRegistrationNumber"
           value={formData.vehicleRegistrationNumber}
+          onChange={handleChange}
+          required
+        />
+        <input
+          type="text"
+          className="h-10 border-2 p-2 "
+          placeholder="UPI ID"
+          name="UPI_Id"
+          value={formData.UPI_Id}
           onChange={handleChange}
           required
         />

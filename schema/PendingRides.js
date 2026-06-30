@@ -18,6 +18,16 @@ const PendingRides = new Schema({
   to: {
     type: String,
   },
+  pickupLocation: {
+    address: { type: String },
+    lat: { type: Number },
+    lng: { type: Number },
+  },
+  dropoffLocation: {
+    address: { type: String },
+    lat: { type: Number },
+    lng: { type: Number },
+  },
   peeps: {
     type: String,
     default: 1,

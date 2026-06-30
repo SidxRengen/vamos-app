@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { Select, DatePicker, Button } from "antd";
 import DataTable from "./DataTable";
@@ -7,9 +7,14 @@ import MapData from "../MapData";
 const { Option } = Select;
 
 const CustomerDashboard = () => {
-  const getLocationNameById = (locId) => {
+  const getLocationNameById = (locationValue) => {
+    const locId = Number(locationValue);
+    if (!Number.isFinite(locId)) {
+      return locationValue || "Unknown Location";
+    }
+
     const location = MapData.find((loc) => loc.loc === locId);
-    return location ? location.name : "Unknown Location";
+    return location ? location.name : locationValue || "Unknown Location";
   };
 
   const [customerId, setCustomerId] = useState("");
@@ -49,8 +54,8 @@ const CustomerDashboard = () => {
       // Map the 'from' and 'to' fields to their corresponding location names
       const mappedRides = response.data.rides.map((ride) => ({
         ...ride,
-        from: getLocationNameById(parseInt(ride.from)),
-        to: getLocationNameById(parseInt(ride.to)),
+        from: ride.pickupLocation?.address || getLocationNameById(ride.from),
+        to: ride.dropoffLocation?.address || getLocationNameById(ride.to),
       }));
 
       setCustomerData({ ...response.data, rides: mappedRides });

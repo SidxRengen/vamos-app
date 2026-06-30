@@ -9,6 +9,125 @@ const TaxiLocation = require("../schema/TaxiLocation");
 const pendingRides = require("../schema/PendingRides");
 const User = require("../schema/UserSchema");
 
+const DEFAULT_AVG_SPEED_KMPH = 25;
+const BASE_FARE = 40;
+const PER_KM_RATE = 14;
+const MIN_FARE = 50;
+
+const isValidCoordinate = (value) => {
+  const coordinate = Number(value);
+  return Number.isFinite(coordinate);
+};
+
+const normalizeLocation = (location) => {
+  if (!location || typeof location !== "object") return null;
+
+  const lat = Number(location.lat);
+  const lng = Number(location.lng ?? location.long);
+
+  if (!isValidCoordinate(lat) || !isValidCoordinate(lng)) {
+    return null;
+  }
+
+  return {
+    address: String(location.address || location.name || "").trim(),
+    lat,
+    lng,
+  };
+};
+
+const getDistanceInKm = (start, end) => {
+  const toRadians = (degree) => degree * (Math.PI / 180);
+  const earthRadiusKm = 6371;
+  const dLat = toRadians(end.lat - start.lat);
+  const dLng = toRadians(end.lng - start.lng);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(start.lat)) *
+      Math.cos(toRadians(end.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+const calculateFare = (distanceKm) => {
+  return Math.max(MIN_FARE, Math.ceil(BASE_FARE + distanceKm * PER_KM_RATE));
+};
+
+const formatLocationLabel = (location, fallback) => {
+  return (
+    location.address ||
+    `${fallback} (${location.lat.toFixed(5)}, ${location.lng.toFixed(5)})`
+  );
+};
+
+const createGeneralPendingRide = async ({
+  pickup,
+  dropoff,
+  userId,
+  peeps,
+  otp,
+}) => {
+  const runningDrivers = (
+    await TaxiLocation.find({
+      running: true,
+      lat: { $ne: null },
+      long: { $ne: null },
+    }).populate("ERickId")
+  ).filter(
+    (driverLocation) =>
+      Number.isFinite(Number(driverLocation.lat)) &&
+      Number.isFinite(Number(driverLocation.long)) &&
+      driverLocation.ERickId
+  );
+
+  if (!runningDrivers.length) {
+    return null;
+  }
+
+  const rankedDrivers = runningDrivers
+    .map((driverLocation) => {
+      const driverPoint = {
+        lat: Number(driverLocation.lat),
+        lng: Number(driverLocation.long),
+      };
+
+      return {
+        driverLocation,
+        pickupDistanceKm: getDistanceInKm(driverPoint, pickup),
+      };
+    })
+    .sort((a, b) => a.pickupDistanceKm - b.pickupDistanceKm);
+
+  const nearestDriver = rankedDrivers[0];
+  const tripDistanceKm = getDistanceInKm(pickup, dropoff);
+  const estimatedRoadDistanceKm = Math.max(tripDistanceKm * 1.25, 0.5);
+  const arrivalMinutes = Math.max(
+    2,
+    Math.ceil((nearestDriver.pickupDistanceKm / DEFAULT_AVG_SPEED_KMPH) * 60)
+  );
+
+  const ride = await pendingRides.create({
+    userId,
+    driver_details: nearestDriver.driverLocation.ERickId?._id,
+    from: formatLocationLabel(pickup, "Pickup"),
+    to: formatLocationLabel(dropoff, "Drop-off"),
+    pickupLocation: pickup,
+    dropoffLocation: dropoff,
+    peeps: peeps || 1,
+    distance: Number(estimatedRoadDistanceKm.toFixed(2)),
+    charge: calculateFare(estimatedRoadDistanceKm),
+    arrival: arrivalMinutes,
+    otp,
+    shortest_path: [],
+    date: new Date(),
+  });
+
+  return pendingRides.findById(ride._id).populate("driver_details").lean();
+};
+
 //pending rides
 PathRoute.get("/pending", async (req, res) => {
   try {
@@ -25,7 +144,8 @@ PathRoute.get("/pending", async (req, res) => {
 //create pending
 PathRoute.post("/pending", async (req, res) => {
   try {
-    const { from, to, userId, peeps, PhoneNumber } = await req.body;
+    const { from, to, userId, peeps, PhoneNumber, pickup, dropoff } =
+      await req.body;
     const secret = speakeasy.generateSecret({ length: 20 });
     const code = speakeasy.totp({
       secret: secret.base32,
@@ -39,6 +159,35 @@ PathRoute.post("/pending", async (req, res) => {
         .status(400)
         .send({ response: "Phone Number not registered to any account" });
       }
+    }
+
+    const normalizedPickup = normalizeLocation(pickup);
+    const normalizedDropoff = normalizeLocation(dropoff);
+
+    if (normalizedPickup || normalizedDropoff) {
+      if (!normalizedPickup || !normalizedDropoff) {
+        return res
+          .status(400)
+          .send({ response: "Valid pickup and dropoff coordinates required" });
+      }
+
+      if (!userId) {
+        return res.status(400).send({ response: "userId is required" });
+      }
+
+      const ride = await createGeneralPendingRide({
+        pickup: normalizedPickup,
+        dropoff: normalizedDropoff,
+        userId,
+        peeps,
+        otp: code,
+      });
+
+      if (!ride) {
+        return res.status(300).send("no taxi available now");
+      }
+
+      return res.send(ride);
     }
 
     class PriorityQueue {
@@ -2113,6 +2262,7 @@ PathRoute.post("/current", async (req, res) => {
       const response = {
         userId: ride.userId,
         charge: ride.charge,
+        distance: ride.distance,
         pend_id: pendingId,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
@@ -2120,6 +2270,8 @@ PathRoute.post("/current", async (req, res) => {
         otp: otp,
         from: ride.from,
         to: ride.to,
+        pickupLocation: ride.pickupLocation,
+        dropoffLocation: ride.dropoffLocation,
         date: new Date(),
       };
 
@@ -2161,12 +2313,15 @@ PathRoute.post("/complete", async (req, res) => {
         userId: ride.userId,
         pend_id: ride?.pend_id,
         charge: ride.charge,
+        distance: ride.distance,
         arrival: ride.arrival,
         driver_details: ride.driver_details,
         peeps: ride.peeps,
         otp: ride.otp,
         from: ride.from,
         to: ride.to,
+        pickupLocation: ride.pickupLocation,
+        dropoffLocation: ride.dropoffLocation,
         date: new Date(),
       };
       const user = await User.findById(ride.userId);

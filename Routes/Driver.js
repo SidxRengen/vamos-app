@@ -9,24 +9,31 @@ const TaxiLocation = require("../schema/TaxiLocation");
 
 DriverRoute.post("/signup", async (req, res) => {
   try {
-    // Check if any required field is missing
     const requiredFields = [
       "name",
       "ERickNumber",
       "vehicleRegistrationNumber",
-      "rating",
-      "numberOfTrips",
       "phoneNumber",
       "password",
+      "UPI_Id",
     ];
-    // for (const field of requiredFields) {
-    //   if (!req.body[field]) {
-    //     return res.status(400).json({
-    //       success: false,
-    //       message: `${field} is required.`,
-    //     });
-    //   }
-    // }
+
+    for (const field of requiredFields) {
+      if (!req.body[field]) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} is required.`,
+        });
+      }
+    }
+
+    const erickNumber = Number(req.body.ERickNumber);
+    if (!Number.isInteger(erickNumber) || erickNumber <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "ERickNumber must be a valid positive number.",
+      });
+    }
 
     const isDriverExist = await Driver.findOne({
       phoneNumber: req.body.phoneNumber,
@@ -43,10 +50,10 @@ DriverRoute.post("/signup", async (req, res) => {
     // Create a new driver instance
     const DriverJson = {
       name: req.body.name,
-      ERickNumber: parseInt(req.body.ERickNumber),
+      ERickNumber: erickNumber,
       vehicleRegistrationNumber: req.body.vehicleRegistrationNumber,
-      rating: parseInt(req.body.rating),
-      numberOfTrips: parseInt(req.body.numberOfTrips),
+      rating: Number(req.body.rating) || 5,
+      numberOfTrips: Number(req.body.numberOfTrips) || 0,
       phoneNumber: req.body.phoneNumber,
       password: hashedPassword, // Save hashed password
       UPI_Id: req.body.UPI_Id,

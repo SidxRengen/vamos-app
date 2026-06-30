@@ -43,7 +43,7 @@ const app = express();
 app.use(helmet());
 app.use(express.json());
 app.use(cors());
-const PORT = process.env.BACKEND_PORT || 5001;
+const PORT = Number(process.env.BACKEND_PORT) || 5001;
 const FRONTEND_URL = process.env.FRONTEND_PORT || "http://localhost:5173";
 
 app.use(

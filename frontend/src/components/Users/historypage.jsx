@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaUserFriends } from "react-icons/fa";
 import { AiOutlineLeft } from "react-icons/ai";
 import { Link } from "react-router-dom";
@@ -10,6 +10,7 @@ const HistoryPage = () => {
 
   useEffect(() => {
     getHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getHistory = async () => {
@@ -28,9 +29,14 @@ const HistoryPage = () => {
     }
   };
 
-  const getLocationNameById = (locId) => {
+  const getLocationNameById = (locationValue) => {
+    const locId = Number(locationValue);
+    if (!Number.isFinite(locId)) {
+      return locationValue || "Unknown Location";
+    }
+
     const location = MapData.find((loc) => loc.loc === locId);
-    return location ? location.name : "Unknown Location";
+    return location ? location.name : locationValue || "Unknown Location";
   };
 
   const formatData = (data) => {
@@ -43,8 +49,8 @@ const HistoryPage = () => {
       acc[date].push({
         id: item._id,
         name: item.driver_details?.name,
-        from: getLocationNameById(parseInt(item.from)),
-        to: getLocationNameById(parseInt(item.to)),
+        from: item.pickupLocation?.address || getLocationNameById(item.from),
+        to: item.dropoffLocation?.address || getLocationNameById(item.to),
         time: new Date(item.date).toLocaleTimeString(),
         peeps: item.peeps,
       });

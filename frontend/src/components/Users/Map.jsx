@@ -1,34 +1,62 @@
-import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+/* eslint-disable react/prop-types */
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import MapData from "../MapData";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FaLocationDot } from "react-icons/fa6";
-import { FaCarSide } from "react-icons/fa";
 import { MdElectricRickshaw } from "react-icons/md";
 
-function Map({ dropoff, pickup, taxi_location, driver }) {
-  const centerPosition = [29.8647, 77.8964];
+function MapResizeHandler() {
+  const map = useMap();
+
+  useEffect(() => {
+    const resizeMap = () => {
+      map.invalidateSize();
+    };
+
+    const timeoutId = window.setTimeout(resizeMap, 150);
+    window.addEventListener("resize", resizeMap);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener("resize", resizeMap);
+    };
+  }, [map]);
+
+  return null;
+}
+
+function Map({
+  pickupLocation = null,
+  dropoffLocation = null,
+  taxi_location = null,
+  driver = false,
+} = {}) {
+  const centerPosition = useMemo(() => {
+    if (pickupLocation?.lat && pickupLocation?.lng) {
+      return [pickupLocation.lat, pickupLocation.lng];
+    }
+
+    if (dropoffLocation?.lat && dropoffLocation?.lng) {
+      return [dropoffLocation.lat, dropoffLocation.lng];
+    }
+
+    return [28.6139, 77.209];
+  }, [pickupLocation, dropoffLocation]);
 
   const [driverPosition, setDriverPosition] = useState(null);
   const [userPosition, setUserPosition] = useState(null);
   const [taxi, setTaxi] = useState(null);
 
   useEffect(() => {
-    const findLocation = (locationName) => {
-      if (!locationName) return null;
-      const location = MapData.find((item) => item.name === locationName);
-      return location ? [location.lat, location.long] : null;
-    };
+    setDriverPosition(
+      pickupLocation ? [pickupLocation.lat, pickupLocation.lng] : null
+    );
+    setUserPosition(
+      dropoffLocation ? [dropoffLocation.lat, dropoffLocation.lng] : null
+    );
 
-    const newDriverPosition = findLocation(pickup);
-    setDriverPosition(newDriverPosition);
-
-    const newUserPosition = findLocation(dropoff);
-    setUserPosition(newUserPosition);
-
-    console.log(taxi);
     if (
       taxi_location &&
       Array.isArray(taxi_location) &&
@@ -38,7 +66,7 @@ function Map({ dropoff, pickup, taxi_location, driver }) {
     } else {
       setTaxi(null);
     }
-  }, [pickup, dropoff, taxi_location]);
+  }, [pickupLocation, dropoffLocation, taxi_location]);
 
   if (!centerPosition || centerPosition.some((coord) => coord === undefined)) {
     return <div>Loading map...</div>;
@@ -63,20 +91,22 @@ function Map({ dropoff, pickup, taxi_location, driver }) {
 
   return (
     <MapContainer
+      key={centerPosition.join(",")}
       center={centerPosition}
-      zoom={16}
+      zoom={13}
       style={{ height: "100%", width: "100%" }}
     >
+      <MapResizeHandler />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
       />
-      {driver && driverPosition && (
+      {driverPosition && (
         <Marker position={driverPosition} icon={driverIcon}>
           <Popup>From</Popup>
         </Marker>
       )}
-      {driver && userPosition && (
+      {userPosition && (
         <Marker position={userPosition} icon={userIcon}>
           <Popup>To</Popup>
         </Marker>

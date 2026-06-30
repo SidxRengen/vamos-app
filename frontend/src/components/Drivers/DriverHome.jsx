@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import io from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import { message, Spin } from "antd";
@@ -14,14 +14,18 @@ function DriverHome() {
   const [current_rides, setCurrent_rides] = useState([]);
   const [pending_rides, setPending_rides] = useState([]);
   const [loc, setLoc] = useState(false);
-  const [otpMap, setOtpMap] = useState({}); // Object to store OTPs per rid
+  const [otpMap] = useState({}); // Object to store OTPs per ride
   const [loading, setLoading] = useState(false);
-  const [current, setCurrent] = useState(false);
   const navigate = useNavigate();
   const socket = useRef(null); // Use a ref to ensure socket is stable
-  const getLocationNameById = (locId) => {
+  const getLocationNameById = (locationValue) => {
+    const locId = Number(locationValue);
+    if (!Number.isFinite(locId)) {
+      return locationValue || "Unknown Location";
+    }
+
     const location = MapData.find((loc) => loc.loc === locId);
-    return location ? location.name : "Unknown Location";
+    return location ? location.name : locationValue || "Unknown Location";
   };
   useEffect(() => {
     setLoading(true);
@@ -34,8 +38,8 @@ function DriverHome() {
     socket.current.on("current_rides", async (rides) => {
       const newRides = await rides?.map((ride) => ({
         ...ride,
-        from: getLocationNameById(parseInt(ride.from)),
-        to: getLocationNameById(parseInt(ride.to)),
+        from: ride.pickupLocation?.address || getLocationNameById(ride.from),
+        to: ride.dropoffLocation?.address || getLocationNameById(ride.to),
       }));
       setCurrent_rides(newRides);
       console.log("Current rides received:", rides);
@@ -44,8 +48,8 @@ function DriverHome() {
     socket.current.on("pending_rides", async (rides) => {
       const newRides = await rides?.map((ride) => ({
         ...ride,
-        from: getLocationNameById(parseInt(ride.from)),
-        to: getLocationNameById(parseInt(ride.to)),
+        from: ride.pickupLocation?.address || getLocationNameById(ride.from),
+        to: ride.dropoffLocation?.address || getLocationNameById(ride.to),
       }));
       setPending_rides(newRides);
       console.log("Pending rides received:", rides);
@@ -128,7 +132,7 @@ function DriverHome() {
 
   const handleLogOut = async () => {
     try {
-      await axios.post("${import.meta.env.VITE_API_URL}/drivers/running", {
+      await axios.post(`${import.meta.env.VITE_API_URL}/drivers/running`, {
         ERickId: localStorage.getItem("id"),
         run: false,
       });
@@ -218,7 +222,10 @@ function DriverHome() {
                     })
                     ?.map((item) => {
                       return (
-                        <div className=" border-2 w-full flex flex-col p-2 gap-2">
+                        <div
+                          key={item._id}
+                          className=" border-2 w-full flex flex-col p-2 gap-2"
+                        >
                           <div>
                             <span className="text-xl ">
                               {item?.userId?.username}
@@ -290,7 +297,10 @@ function DriverHome() {
                     ?.map((item) => {
                       // console.log(item.driver_details);
                       return (
-                        <div className=" border-2 w-full flex flex-col p-2 gap-2">
+                        <div
+                          key={item._id}
+                          className=" border-2 w-full flex flex-col p-2 gap-2"
+                        >
                           <div>
                             <span className="text-xl ">
                               {" "}

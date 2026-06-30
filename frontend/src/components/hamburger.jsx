@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+/* eslint-disable react/prop-types */
+import { useState } from "react";
 import { ImCross } from "react-icons/im";
 import { FiLogOut } from "react-icons/fi";
 import { TbHistory } from "react-icons/tb";
@@ -14,51 +15,53 @@ const HamburgerMenu = (props) => {
   };
 
   return (
-    <div className="absolute left-[2vw] top-[2vh] z-[10000]">
+    <div className="absolute left-4 top-4 z-[10000] lg:left-8 lg:top-8">
       {/* Hamburger Icon */}
       <button
-        className="flex bg-[#FFFFFF] flex-col rounded-[10px] shadow-lg justify-center w-12 h-12 focus:outline-none"
+        className="flex h-12 w-12 flex-col justify-center rounded-2xl bg-white shadow-lg ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
         onClick={toggleMenu}
+        aria-label="Open menu"
       >
-        <div className="w-4 h-0.5 bg-black mb-1 ml-2.5 rounded-[5px]"></div>
-        <div className="w-6 h-0.5 bg-black mb-1 ml-2.5"></div>
-        <div className="w-4 h-0.5 bg-black ml-[18px]"></div>
+        <div className="mb-1 ml-3 h-0.5 w-4 rounded bg-slate-950"></div>
+        <div className="mb-1 ml-3 h-0.5 w-6 rounded bg-slate-950"></div>
+        <div className="ml-5 h-0.5 w-4 rounded bg-slate-950"></div>
       </button>
 
       {/* Sliding Menu */}
       <div
-        className={`fixed top-0 left-0 h-full bg-[#FFFFFF] shadow-lg rounded-r-[30px] text-white w-64 transform ${
+        className={`fixed left-0 top-0 h-full w-[82vw] max-w-80 transform rounded-r-3xl bg-white text-slate-950 shadow-2xl ring-1 ring-slate-200 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } transition-transform duration-300 ease-in-out`}
       >
         <button
-          className="absolute top-10 right-4 text-[#000000] font-extrabold"
+          className="absolute right-4 top-6 flex h-10 w-10 items-center justify-center rounded-full text-slate-900 hover:bg-slate-100"
           onClick={toggleMenu}
+          aria-label="Close menu"
         >
           <ImCross />
         </button>
-        <img className="m-5 mt-10 w-[150px] " src={logo}></img>
-        <div className="flex flex-col  items-center mt-10">
+        <img className="mx-6 mt-8 w-36" src={logo} alt="Vamos" />
+        <div className="mt-10 flex flex-col gap-3 px-5">
           <Link
             to="/history"
-            className=" text-[#242424] m-2 shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]"
+            className="flex h-12 items-center rounded-2xl px-4 text-slate-800 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
           >
-            <TbHistory className="mr-3" />
+            <TbHistory className="mr-3 text-lg" />
             History
           </Link>
 
           <button
             onClick={props.handleLogOut}
-            className=" text-[#242424] shadow-lg pl-9  pr-10 pt-2 pb-2 flex justify-center items-center rounded-[5px]"
+            className="flex h-12 items-center rounded-2xl px-4 text-left text-slate-800 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
           >
-            <FiLogOut className="mr-3" />
+            <FiLogOut className="mr-3 text-lg" />
             LogOut
           </button>
           <a
             href={`tel:+91 78490 74804`}
-            className=" text-[#242424] shadow-lg pl-9  pr-10 pt-4 pb-2 flex justify-center items-center rounded-[5px]"
+            className="flex h-12 items-center rounded-2xl px-4 text-slate-800 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
           >
-            <RiCustomerService2Fill className="mr-3" />
+            <RiCustomerService2Fill className="mr-3 text-lg" />
             Help
           </a>
         </div>
